@@ -1,5 +1,5 @@
 ---
-title: "구현"
+title: "Implementations"
 description: "강의에서 다룬 필터의 MATLAB/Python 구현과 결과"
 listing:
   contents: "*.qmd"

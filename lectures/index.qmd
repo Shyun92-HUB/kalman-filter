@@ -1,5 +1,5 @@
 ---
-title: "강의 노트"
+title: "Lecture Notes"
 description: "강의별 이론 정리 — 수식 유도와 수치 예제"
 listing:
   contents: "*.qmd"

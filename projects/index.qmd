@@ -1,5 +1,5 @@
 ---
-title: "프로젝트"
+title: "Projects"
 description: "실제 GNSS 데이터에 칼만 필터를 적용한 결과"
 listing:
   contents: "*.qmd"

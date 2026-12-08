@@ -8,13 +8,13 @@ toc: false
 
 ## 사이트 구성
 
-[강의 노트](lectures/index.qmd)
+[Lecture Notes](lectures/index.qmd)
 : 강의별 이론 정리. 수식 유도와 작은 수치 예제를 함께 다룹니다.
 
-[구현](implementations/index.qmd)
+[Implementations](implementations/index.qmd)
 : 강의에서 다룬 필터를 MATLAB과 Python으로 구현한 코드와 결과입니다.
 
-[프로젝트](projects/index.qmd)
+[Projects](projects/index.qmd)
 : 실제 GNSS 데이터에 칼만 필터를 적용한 결과입니다.
 
 ## 학습 로드맵

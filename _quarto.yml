@@ -19,15 +19,15 @@ website:
   navbar:
     left:
       - href: index.qmd
-        text: 홈
+        text: Home
       - href: lectures/index.qmd
-        text: 강의 노트
+        text: Lecture Notes
       - href: implementations/index.qmd
-        text: 구현
+        text: Implementations
       - href: projects/index.qmd
-        text: 프로젝트
+        text: Projects
       - href: about.qmd
-        text: 소개
+        text: About
     right:
       - icon: github
         href: https://github.com/Shyun92-HUB/kalman-filter
