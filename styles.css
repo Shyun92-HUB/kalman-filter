@@ -1,1 +1,21 @@
-/* css styles */
+/* 한글 가독성을 위한 Pretendard 글꼴 */
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css");
+
+body {
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "Malgun Gothic", sans-serif;
+  line-height: 1.75;
+  word-break: keep-all;
+}
+
+/* 행렬식처럼 긴 수식은 가로 스크롤 */
+mjx-container[display="true"] {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* 로드맵 표 */
+table td,
+table th {
+  vertical-align: middle;
+}
