@@ -1,21 +1,50 @@
 project:
   type: website
 
+lang: ko
+
+# Python 코드는 해당 파일이 바뀌었을 때만 다시 실행하고,
+# 실행 결과는 _freeze 폴더에 저장해 배포 때 재사용합니다.
+execute:
+  freeze: auto
+
 website:
-  title: "Kalman Filter Study"
+  title: "Kalman Filter Notes for GNSS"
+  description: "GNSS 항법을 위한 칼만 필터 학습 노트와 MATLAB/Python 구현"
+  site-url: https://shyun92-hub.github.io/kalman-filter/
+  repo-url: https://github.com/Shyun92-HUB/kalman-filter
+  repo-actions: [source]
+  search: true
+  page-navigation: true
   navbar:
     left:
       - href: index.qmd
-        text: Home
-      - about.qmd
+        text: 홈
+      - href: lectures/index.qmd
+        text: 강의 노트
+      - href: implementations/index.qmd
+        text: 구현
+      - href: projects/index.qmd
+        text: 프로젝트
+      - href: about.qmd
+        text: 소개
+    right:
+      - icon: github
+        href: https://github.com/Shyun92-HUB/kalman-filter
+        aria-label: GitHub
+  page-footer:
+    center: "© 2026 Shyun92-HUB · Built with Quarto"
 
 format:
   html:
     theme:
-      - cosmo
-      - brand
+      light: cosmo
+      dark: darkly
     css: styles.css
     toc: true
-
-
-
+    toc-title: "목차"
+    html-math-method: mathjax
+    code-copy: true
+    code-overflow: wrap
+    highlight-style: github
+    fig-align: center

@@ -1,0 +1,17 @@
+---
+title: "강의 노트"
+description: "강의별 이론 정리 — 수식 유도와 수치 예제"
+listing:
+  contents: "*.qmd"
+  type: table
+  sort: "filename"
+  fields: [title, description, date]
+  field-display-names:
+    title: "강의"
+    description: "내용"
+    date: "작성일"
+  date-format: "YYYY-MM-DD"
+  sort-ui: false
+  filter-ui: false
+toc: false
+---

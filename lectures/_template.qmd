@@ -1,0 +1,56 @@
+---
+# 새 강의 노트를 만들 때 이 파일을 복사해서 사용하세요.
+# 예: 00-math-prep.qmd, 01-least-squares.qmd
+# (파일 이름이 _ 로 시작하는 이 템플릿은 사이트에 나타나지 않습니다.)
+title: "N강. 강의 제목"
+description: "이 강의에서 다루는 내용 한 줄 요약"
+date: 2026-12-08
+categories: [이론]
+jupyter: python3
+---
+
+## 학습 목표
+
+- 이 강의를 마치면 설명할 수 있어야 하는 것 1
+- 이 강의를 마치면 설명할 수 있어야 하는 것 2
+
+## 핵심 이론
+
+본문 수식은 `$...$`, 별도 줄 수식은 `$$...$$`로 씁니다. 번호를 붙이려면 `{#eq-이름}`을 뒤에 붙이고 `@eq-이름`으로 참조합니다.
+
+$$
+\mathbf{K}_k = \mathbf{P}_k^- \mathbf{H}^\mathsf{T}
+\left( \mathbf{H} \mathbf{P}_k^- \mathbf{H}^\mathsf{T} + \mathbf{R} \right)^{-1}
+$$ {#eq-kalman-gain}
+
+@eq-kalman-gain 은 칼만 이득입니다.
+
+## 수치 예제
+
+손으로 따라갈 수 있는 작은 숫자 예를 둡니다.
+
+## 구현
+
+::: {.panel-tabset}
+
+### MATLAB
+
+```matlab
+P_pri = 4;  R = 4;
+K = P_pri / (P_pri + R)
+```
+
+### Python
+
+```{python}
+P_pri, R = 4.0, 4.0
+K = P_pri / (P_pri + R)
+print(f"K = {K}")
+```
+
+:::
+
+## 정리
+
+- 핵심 결론 1
+- 핵심 결론 2

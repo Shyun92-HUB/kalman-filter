@@ -1,0 +1,23 @@
+---
+title: "프로젝트"
+description: "실제 GNSS 데이터에 칼만 필터를 적용한 결과"
+listing:
+  contents: "*.qmd"
+  type: default
+  sort: "filename"
+  fields: [title, description, date, categories]
+  date-format: "YYYY-MM-DD"
+toc: false
+---
+
+강의에서 다룬 내용을 실제 GNSS 데이터에 단계적으로 적용합니다.
+
+| 번호 | 주제 | 내용 | 상태 |
+|:---:|---|---|:---:|
+| 프로젝트 1 | GNSS 의사거리 EKF | 위치·속도·시계 바이어스·드리프트 추정, 최소제곱과 비교, NIS 기반 이상치 제거 | 예정 |
+| 프로젝트 2 | PPP float EKF | 대류권 지연·모호정수를 상태로 추정, 수렴 시간과 관측성 분석 | 계획 |
+| 프로젝트 3 | GNSS/INS 결합 | 오차 상태 칼만 필터(error-state KF)를 이용한 GNSS/INS 결합 항법 | 계획 |
+
+: {tbl-colwidths="[14,22,54,10]"}
+
+## 완료된 프로젝트
