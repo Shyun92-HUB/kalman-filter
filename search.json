@@ -44,9 +44,16 @@
   {
     "objectID": "about.html",
     "href": "about.html",
-    "title": "About",
+    "title": "소개",
     "section": "",
-    "text": "About this site"
+    "text": "GNSS 측위를 연구하고 있습니다. 칼만 필터를 실무에서 사용해 왔지만, 식이 어디서 나오는지 처음부터 설명할 수 있도록 기초부터 다시 정리하기 위해 이 사이트를 만들었습니다.\n\n\n\n다중 위성항법(multi-GNSS) 측위\n정밀측위: RTK, PPP, PPP-RTK\n측지기준체계(좌표계)\n칼만 필터 기반 항법 및 상태 추정\n\n\n\n\n각 강의의 식은 앞 강의의 내용만으로 유도할 수 있도록 순서를 구성했습니다. 이론은 작은 수치 예제와 MATLAB·Python 코드로 확인하고, 마지막에는 실제 GNSS 데이터에 적용합니다.\n\n\n\n\n이메일: tjdgus2859@naver.com\nGitHub: https://github.com/Shyun92-HUB"
+  },
+  {
+    "objectID": "about.html#윤성현-yun-seonghyeon",
+    "href": "about.html#윤성현-yun-seonghyeon",
+    "title": "소개",
+    "section": "",
+    "text": "GNSS 측위를 연구하고 있습니다. 칼만 필터를 실무에서 사용해 왔지만, 식이 어디서 나오는지 처음부터 설명할 수 있도록 기초부터 다시 정리하기 위해 이 사이트를 만들었습니다.\n\n\n\n다중 위성항법(multi-GNSS) 측위\n정밀측위: RTK, PPP, PPP-RTK\n측지기준체계(좌표계)\n칼만 필터 기반 항법 및 상태 추정\n\n\n\n\n각 강의의 식은 앞 강의의 내용만으로 유도할 수 있도록 순서를 구성했습니다. 이론은 작은 수치 예제와 MATLAB·Python 코드로 확인하고, 마지막에는 실제 GNSS 데이터에 적용합니다.\n\n\n\n\n이메일: tjdgus2859@naver.com\nGitHub: https://github.com/Shyun92-HUB"
   },
   {
     "objectID": "implementations/index.html",
