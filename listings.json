@@ -9,6 +9,8 @@
   },
   {
     "listing": "/lectures/index.html",
-    "items": []
+    "items": [
+      "/lectures/00-math-prep.html"
+    ]
   }
 ]
