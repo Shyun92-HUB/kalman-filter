@@ -86,3 +86,12 @@ h1 mjx-container, h2 mjx-container, h3 mjx-container {
   margin-top: 0;
   margin-bottom: 0.15rem;
 }
+
+/* ※ 줄을 불렛(●) 위치에 맞춤 */
+.bullet-note {
+  display: block;
+  margin-left: 1.1em;
+}
+
+/* 번호 목록(1. 2.) 시작 위치에 맞춘 메모 */
+.ol-note{display:block;margin-left:1em}
