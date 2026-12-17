@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="강의에서 다룬 필터의 MATLAB/Python 구현과 결과">
+<meta name="description" content="GNSS 측위 프로그램 구현 기록">
 
 <title>Implementations – Kalman Filter Notes for GNSS</title>
 <style>
@@ -37,8 +37,6 @@ ul.task-list li input[type="checkbox"] {
 <script src="../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
-<script src="../site_libs/quarto-listing/list.min.js"></script>
-<script src="../site_libs/quarto-listing/quarto-listing.js"></script>
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
@@ -81,59 +79,7 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "검색"
   }
 }</script>
-<script>
 
-  window.document.addEventListener("DOMContentLoaded", function (_event) {
-    const listingTargetEl = window.document.querySelector('#listing-listing .list');
-    if (!listingTargetEl) {
-      // No listing discovered, do not attach.
-      return; 
-    }
-
-    const options = {
-      valueNames: ['listing-title','listing-description','listing-date','listing-categories',{ data: ['index'] },{ data: ['categories'] },{ data: ['listing-date-sort'] },{ data: ['listing-file-modified-sort'] }],
-      
-      searchColumns: [],
-    };
-
-    window['quarto-listings'] = window['quarto-listings'] || {};
-    window['quarto-listings']['listing-listing'] = new List('listing-listing', options);
-
-    if (window['quarto-listing-loaded']) {
-      window['quarto-listing-loaded']();
-    }
-  });
-  </script>
-
-  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
-  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
-
-<script type="text/javascript">
-const typesetMath = (el) => {
-  if (window.MathJax) {
-    // MathJax Typeset
-    window.MathJax.typeset([el]);
-  } else if (window.katex) {
-    // KaTeX Render
-    var mathElements = el.getElementsByClassName("math");
-    var macros = [];
-    for (var i = 0; i < mathElements.length; i++) {
-      var texText = mathElements[i].firstChild;
-      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
-        window.katex.render(texText.data, mathElements[i], {
-          displayMode: mathElements[i].classList.contains('display'),
-          throwOnError: false,
-          macros: macros,
-          fleqn: false
-        });
-      }
-    }
-  }
-}
-window.Quarto = {
-  typesetMath
-};
-</script>
 
 <link rel="stylesheet" href="../styles.css">
 </head>
@@ -376,7 +322,7 @@ window.Quarto = {
 
 <div>
   <div class="description">
-    강의에서 다룬 필터의 MATLAB/Python 구현과 결과
+    GNSS 측위 프로그램 구현 기록
   </div>
 </div>
 
@@ -393,16 +339,128 @@ window.Quarto = {
 </header>
 
 
+<p>GNSS 측위 프로그램을 직접 구현하고, 갱신할 때마다 무엇이 바뀌었는지 기록합니다.</p>
+<ul>
+<li>전체 코드: <a href="https://github.com/Shyun92-HUB/gnss-positioning">GitHub: gnss-positioning</a></li>
+<li>검증 자료: 국토지리정보원 상시관측소 관측 자료 (2026-12-01)</li>
+<li>정확도 기준: 상시관측소 성과 좌표 (PPP는 IGS 좌표)</li>
+<li>비교 대상: RTKLIB 2.4.3</li>
+</ul>
+<section id="현재-구현-상태" class="level2">
+<h2 class="anchored" data-anchor-id="현재-구현-상태">현재 구현 상태</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>측위 방식</th>
+<th>추정 방법</th>
+<th>위성 시스템</th>
+<th>주파수</th>
+<th>언어</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>SPP</td>
+<td>최소제곱, EKF</td>
+<td>GPS, GLONASS, Galileo, BeiDou, QZSS</td>
+<td>단일</td>
+<td>MATLAB</td>
+</tr>
+<tr class="even">
+<td>DGNSS</td>
+<td>최소제곱, EKF</td>
+<td>GPS, GLONASS, Galileo, BeiDou</td>
+<td>단일, 이중 (IF)</td>
+<td>MATLAB</td>
+</tr>
+<tr class="odd">
+<td>RTK</td>
+<td>EKF + LAMBDA</td>
+<td>GPS</td>
+<td>L1, L1+L2</td>
+<td>MATLAB</td>
+</tr>
+<tr class="even">
+<td>PPP</td>
+<td>EKF (float)</td>
+<td>GPS</td>
+<td>이중 (IF)</td>
+<td>MATLAB</td>
+</tr>
+</tbody>
+</table>
+<p>공통 기능: 위성 단위 이상치 검출·제거 (FDE)</p>
+</section>
+<section id="업데이트-기록" class="level2">
+<h2 class="anchored" data-anchor-id="업데이트-기록">업데이트 기록</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 12%">
+<col style="width: 6%">
+<col style="width: 32%">
+<col style="width: 40%">
+<col style="width: 10%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>날짜</th>
+<th>버전</th>
+<th>갱신 내용</th>
+<th>주요 결과</th>
+<th>변경 내역</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2026-12-17</td>
+<td>-</td>
+<td><strong>다중 GNSS DGNSS 구현</strong><br>GPS, GLONASS, Galileo, BeiDou / 단일·이중 주파수</td>
+<td>CHWN→PUSN 34.8 km, G → G+R+E+C: 수평 RMS 0.421 → 0.278 m<br>RTKLIB DGPS와 3D 차이 RMS 약 2 mm</td>
+<td><a href="https://github.com/Shyun92-HUB/gnss-positioning/pull/4">PR #4</a></td>
+</tr>
+<tr class="even">
+<td>2026-12-17</td>
+<td>-</td>
+<td><strong>다중 GNSS SPP 구현</strong><br>Galileo·QZSS, BeiDou, GLONASS 추가, 시스템 간 편향 추정, Galileo BGD 검증</td>
+<td>G → G+E+C: 사용 위성 8.1 → 25.1개, 수평 RMS 0.997 → 0.802 m<br>GLONASS를 더하면 수평 정확도가 나빠짐 (방송궤도·시계 오차 3.27 m)</td>
+<td><a href="https://github.com/Shyun92-HUB/gnss-positioning/pull/3">PR #3</a></td>
+</tr>
+<tr class="odd">
+<td>2026-12-15</td>
+<td>-</td>
+<td><strong>PPP 구현</strong><br>정밀궤도·시계, 오차 모델, IF float EKF</td>
+<td>SUWN 정지 24시간 오차 U −5.8 mm<br>5 cm 수렴 1.32시간 (RTKLIB 1.72시간)</td>
+<td><a href="https://github.com/Shyun92-HUB/gnss-positioning/pull/2">PR #2</a></td>
+</tr>
+<tr class="even">
+<td>2026-12-15</td>
+<td>-</td>
+<td><strong>RTK 구현</strong><br>이중차분 EKF, 사이클 슬립 검출, LAMBDA, 전리층·대류권 상태, 안테나 PCO/PCV, 1초 자료</td>
+<td>18~35 km 3개 기선 오고정 0<br>RTKLIB과 위치 차이 중앙값 1~14 mm</td>
+<td><a href="https://github.com/Shyun92-HUB/gnss-positioning/pull/1">PR #1</a></td>
+</tr>
+<tr class="odd">
+<td>2026-12-11 ~ 13</td>
+<td>-</td>
+<td><strong>초기 구현</strong><br>GPS L1 SPP (최소제곱 / EKF), DGNSS (단일·이중 주파수), 위성 단위 이상치 검출·제거 (FDE)</td>
+<td>SPP: 수평 RMS 1.00 m, 높이 RMS 3.22 m<br>DGNSS: 18~190 km 6개 기선 수평 RMS 0.38~0.49 m</td>
+<td><a href="https://github.com/Shyun92-HUB/gnss-positioning/commit/02bce77">02bce77</a></td>
+</tr>
+</tbody>
+</table>
+<p>※ 변경 내역: 갱신별 GitHub PR (초기 구현은 PR 없이 main에 직접 반영되어, 마지막 커밋으로 연결)</p>
 
 
+</section>
 
-
-<div class="quarto-listing quarto-listing-container-default" id="listing-listing">
-<div class="list quarto-listing-default">
-
-</div>
-<div class="listing-no-matching d-none">일치 없음</div>
-</div></main> <!-- /main -->
+</main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right

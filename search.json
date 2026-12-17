@@ -81,7 +81,21 @@
     "href": "implementations/index.html",
     "title": "Implementations",
     "section": "",
-    "text": "일치 없음"
+    "text": "GNSS 측위 프로그램을 직접 구현하고, 갱신할 때마다 무엇이 바뀌었는지 기록합니다."
+  },
+  {
+    "objectID": "implementations/index.html#현재-구현-상태",
+    "href": "implementations/index.html#현재-구현-상태",
+    "title": "Implementations",
+    "section": "현재 구현 상태",
+    "text": "현재 구현 상태\n\n\n\n\n\n\n\n\n\n\n측위 방식\n추정 방법\n위성 시스템\n주파수\n언어\n\n\n\n\nSPP\n최소제곱, EKF\nGPS, GLONASS, Galileo, BeiDou, QZSS\n단일\nMATLAB\n\n\nDGNSS\n최소제곱, EKF\nGPS, GLONASS, Galileo, BeiDou\n단일, 이중 (IF)\nMATLAB\n\n\nRTK\nEKF + LAMBDA\nGPS\nL1, L1+L2\nMATLAB\n\n\nPPP\nEKF (float)\nGPS\n이중 (IF)\nMATLAB\n\n\n\n공통 기능: 위성 단위 이상치 검출·제거 (FDE)"
+  },
+  {
+    "objectID": "implementations/index.html#업데이트-기록",
+    "href": "implementations/index.html#업데이트-기록",
+    "title": "Implementations",
+    "section": "업데이트 기록",
+    "text": "업데이트 기록\n\n\n\n\n\n\n\n\n\n\n날짜\n버전\n갱신 내용\n주요 결과\n변경 내역\n\n\n\n\n2026-12-17\n-\n다중 GNSS DGNSS 구현GPS, GLONASS, Galileo, BeiDou / 단일·이중 주파수\nCHWN→PUSN 34.8 km, G → G+R+E+C: 수평 RMS 0.421 → 0.278 mRTKLIB DGPS와 3D 차이 RMS 약 2 mm\nPR #4\n\n\n2026-12-17\n-\n다중 GNSS SPP 구현Galileo·QZSS, BeiDou, GLONASS 추가, 시스템 간 편향 추정, Galileo BGD 검증\nG → G+E+C: 사용 위성 8.1 → 25.1개, 수평 RMS 0.997 → 0.802 mGLONASS를 더하면 수평 정확도가 나빠짐 (방송궤도·시계 오차 3.27 m)\nPR #3\n\n\n2026-12-15\n-\nPPP 구현정밀궤도·시계, 오차 모델, IF float EKF\nSUWN 정지 24시간 오차 U −5.8 mm5 cm 수렴 1.32시간 (RTKLIB 1.72시간)\nPR #2\n\n\n2026-12-15\n-\nRTK 구현이중차분 EKF, 사이클 슬립 검출, LAMBDA, 전리층·대류권 상태, 안테나 PCO/PCV, 1초 자료\n18~35 km 3개 기선 오고정 0RTKLIB과 위치 차이 중앙값 1~14 mm\nPR #1\n\n\n2026-12-11 ~ 13\n-\n초기 구현GPS L1 SPP (최소제곱 / EKF), DGNSS (단일·이중 주파수), 위성 단위 이상치 검출·제거 (FDE)\nSPP: 수평 RMS 1.00 m, 높이 RMS 3.22 mDGNSS: 18~190 km 6개 기선 수평 RMS 0.38~0.49 m\n02bce77\n\n\n\n※ 변경 내역: 갱신별 GitHub PR (초기 구현은 PR 없이 main에 직접 반영되어, 마지막 커밋으로 연결)"
   },
   {
     "objectID": "about.html",
