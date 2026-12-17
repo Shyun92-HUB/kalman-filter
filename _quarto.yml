@@ -5,6 +5,9 @@ lang: ko
 
 # Python 코드는 해당 파일이 바뀌었을 때만 다시 실행하고,
 # 실행 결과는 _freeze 폴더에 저장해 배포 때 재사용합니다.
+crossref:
+  eq-prefix: "Eq."
+
 execute:
   freeze: auto
 

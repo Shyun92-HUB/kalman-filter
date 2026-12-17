@@ -1,0 +1,4 @@
+# lectures 폴더의 모든 강의 노트에 공통으로 적용되는 설정
+number-sections: true   # 절 번호 자동 부여
+number-depth: 3         # ## 는 1, ### 는 1.1 (#### 이하는 쓰지 않음)
+toc-depth: 3

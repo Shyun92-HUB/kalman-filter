@@ -1,56 +1,205 @@
 ---
+# ─────────────────────────────────────────────────────────────
 # 새 강의 노트를 만들 때 이 파일을 복사해서 사용하세요.
-# 예: 00-math-prep.qmd, 01-least-squares.qmd
-# (파일 이름이 _ 로 시작하는 이 템플릿은 사이트에 나타나지 않습니다.)
-title: "N강. 강의 제목"
-description: "이 강의에서 다루는 내용 한 줄 요약"
-date: 2026-12-08
+#   예) 00-math-prep.qmd, 01-least-squares.qmd
+# 이름이 _ 로 시작하는 이 파일은 사이트에 나타나지 않습니다.
+#
+# 강의 노트 구성 (4가지 요소)
+#   1. 이 강의를 보는 관점  : 맨 위 초록 상자 (핵심 질문, 앞뒤 강의와의 연결)
+#   2. 핵심 요약·핵심 수식  : 관점 바로 아래 빨간 상자 (결론만, 먼저 보여줌)
+#   3. 본문 + 그림·인터랙티브 (Python 그림, OJS 슬라이더)
+#   4. 강의 정리            : 본문 흐름을 순서대로 되짚고 다음 강의와 연결
+#   5. 정리 문제            : [이해] / [사고] 문제, 정답은 접힌 상자
+#
+# 작성 규칙
+#   - 제목: ## 절, ### 소절 (번호 자동). # 과 #### 는 쓰지 않음
+#   - 목록: - 글머리, 하위 항목은 스페이스 2칸 / 순서가 있으면 1. 2. 3.
+#   - 용어: 처음 정의할 때만 **굵게**
+#   - 수식: 문장 안 $...$, 따로 쓸 때 $$...$$ (앞뒤 빈 줄)
+#   - 표기: 스칼라 x, 벡터·행렬 \mathbf{x}, \mathbf{P}, 전치 ^\mathsf{T}
+# ─────────────────────────────────────────────────────────────
+title: "0강. 수학 준비"
+description: "기대값·분산, 공분산 행렬, 가우시안 분포"
+date: 2026-12-17
 categories: [이론]
 jupyter: python3
 ---
 
-## 학습 목표
+::: {.callout-tip icon=false}
+## 이 강의를 보는 관점
 
-- 이 강의를 마치면 설명할 수 있어야 하는 것 1
-- 이 강의를 마치면 설명할 수 있어야 하는 것 2
+**핵심 질문**: 여러 개의 값이 동시에 불확실할 때, 그 불확실성을 어떻게 하나의 대상으로 다룰 수 있는가?
 
-## 핵심 이론
-
-본문 수식은 `$...$`, 별도 줄 수식은 `$$...$$`로 씁니다. 번호를 붙이려면 `{#eq-이름}`을 뒤에 붙이고 `@eq-이름`으로 참조합니다.
-
-$$
-\mathbf{K}_k = \mathbf{P}_k^- \mathbf{H}^\mathsf{T}
-\left( \mathbf{H} \mathbf{P}_k^- \mathbf{H}^\mathsf{T} + \mathbf{R} \right)^{-1}
-$$ {#eq-kalman-gain}
-
-@eq-kalman-gain 은 칼만 이득입니다.
-
-## 수치 예제
-
-손으로 따라갈 수 있는 작은 숫자 예를 둡니다.
-
-## 구현
-
-::: {.panel-tabset}
-
-### MATLAB
-
-```matlab
-P_pri = 4;  R = 4;
-K = P_pri / (P_pri + R)
-```
-
-### Python
-
-```{python}
-P_pri, R = 4.0, 4.0
-K = P_pri / (P_pri + R)
-print(f"K = {K}")
-```
-
+- 칼만 필터는 "추정값"과 "그 추정값을 얼마나 믿을 수 있는지"를 함께 다룬다. 이 강의는 뒤쪽을 표현하는 도구인 **공분산 행렬**을 준비한다.
+- 공분산 행렬을 숫자 표가 아니라 **오차가 퍼진 모양(타원)**으로 볼 수 있으면, 이후 강의의 식이 무엇을 하는지 그림으로 따라갈 수 있다.
+- 이 강의의 $\mathbf{A}\mathbf{P}\mathbf{A}^\mathsf{T}$ 는 3강의 공분산 예측에서 그대로 다시 쓰인다.
 :::
 
-## 정리
+::: {.callout-important icon=false}
+## 핵심 요약
 
-- 핵심 결론 1
-- 핵심 결론 2
+- 공분산 행렬의 대각 성분은 각 성분의 분산, 비대각 성분은 두 오차가 같은 부호로 나타나는 경향이다.
+- 공분산 행렬은 오차 타원으로 볼 수 있다. 비대각 성분이 0이 아니면 타원이 기울어진다.
+- 선형 변환을 거친 벡터의 공분산은 $\mathbf{A}\mathbf{P}\mathbf{A}^\mathsf{T}$ 이다.
+
+**핵심 수식**
+
+$$
+\mathbf{P} = E\left[ (\mathbf{x} - \bar{\mathbf{x}})(\mathbf{x} - \bar{\mathbf{x}})^\mathsf{T} \right],
+\qquad
+\mathrm{Cov}(\mathbf{A}\mathbf{x}) = \mathbf{A}\mathbf{P}\mathbf{A}^\mathsf{T}
+$$
+:::
+
+## 공분산 행렬
+
+### 정의
+
+**공분산 행렬**(covariance matrix)은 벡터 확률변수의 각 성분이 평균에서 얼마나 퍼져 있는지와, 두 성분의 오차가 같은 부호로 나타나는 경향이 있는지를 함께 나타낸 행렬이다.
+
+$$
+\mathbf{P} = E\left[ (\mathbf{x} - \bar{\mathbf{x}})(\mathbf{x} - \bar{\mathbf{x}})^\mathsf{T} \right]
+$$ {#eq-cov-def}
+
+- 대각 성분 $P_{ii}$: $i$번째 성분의 분산
+- 비대각 성분 $P_{ij}$: $i$번째와 $j$번째 성분의 공분산
+  - 양수: 두 오차의 부호가 같은 경우가 많다.
+  - 음수: 두 오차의 부호가 반대인 경우가 많다.
+
+### 그림으로 보기
+
+같은 분산($\sigma_1 = 2$, $\sigma_2 = 1$)에서 상관계수 $\rho$ 만 바꾸면 오차가 퍼진 모양이 어떻게 달라지는지 보여준다. 타원은 오차가 약 95% 확률로 들어오는 범위이다.
+
+```{python}
+#| label: fig-cov-ellipse
+#| fig-cap: "상관계수에 따른 오차 분포와 95% 오차 타원"
+#| code-fold: true
+#| code-summary: "그림 코드 보기"
+import numpy as np
+import matplotlib.pyplot as plt
+
+rng = np.random.default_rng(0)
+z = rng.standard_normal((2, 300))
+t = np.linspace(0, 2 * np.pi, 200)
+k = np.sqrt(5.991)  # 자유도 2인 카이제곱 분포의 95% 값
+
+fig, axes = plt.subplots(1, 3, figsize=(9, 2.8), sharex=True, sharey=True)
+for ax, rho in zip(axes, [-0.8, 0.0, 0.8]):
+    s1, s2 = 2.0, 1.0
+    P = np.array([[s1**2, rho * s1 * s2], [rho * s1 * s2, s2**2]])
+    L = np.linalg.cholesky(P)
+    pts = L @ z
+    ell = k * L @ np.vstack([np.cos(t), np.sin(t)])
+    ax.scatter(pts[0], pts[1], s=4, alpha=0.4)
+    ax.plot(ell[0], ell[1], lw=2)
+    ax.set_title(rf"$\rho = {rho}$")
+    ax.set_xlim(-6, 6)
+    ax.set_ylim(-4, 4)
+    ax.grid(alpha=0.3)
+axes[0].set_xlabel("$x_1$ error")
+axes[0].set_ylabel("$x_2$ error")
+# 그림 안 글자는 영문으로 씀 (matplotlib 기본 글꼴은 한글을 표시하지 못함)
+plt.tight_layout()
+plt.show()
+```
+
+### 직접 움직여 보기
+
+슬라이더로 $\sigma_1$, $\sigma_2$, $\rho$ 를 바꾸면 공분산 행렬과 오차 타원이 함께 바뀐다. 점들은 같은 난수를 $\mathbf{L}$ 로 변환한 것이므로, 행렬이 바뀌면 같은 점들이 늘어나고 기울어지는 모습을 볼 수 있다.
+
+```{ojs}
+//| echo: false
+viewof s1  = Inputs.range([0.2, 3], {value: 2,   step: 0.1,  label: "σ₁"})
+viewof s2  = Inputs.range([0.2, 3], {value: 1,   step: 0.1,  label: "σ₂"})
+viewof rho = Inputs.range([-0.99, 0.99], {value: 0.5, step: 0.01, label: "ρ"})
+```
+
+```{ojs}
+//| echo: false
+// 공분산 행렬과 촐레스키 분해 L (P = L Lᵀ)
+P12 = rho * s1 * s2
+L = [[s1, 0], [rho * s2, s2 * Math.sqrt(1 - rho * rho)]]
+
+// 고정된 표준정규 난수 (슬라이더를 움직여도 같은 점을 변환)
+z = {
+  let seed = 1;
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const gauss = () => Math.sqrt(-2 * Math.log(rand())) * Math.cos(2 * Math.PI * rand());
+  return Array.from({length: 300}, () => [gauss(), gauss()]);
+}
+pts = z.map(([a, b]) => ({x: L[0][0] * a, y: L[1][0] * a + L[1][1] * b}))
+k95 = Math.sqrt(5.991)
+ellipse = d3.range(0, 2 * Math.PI + 0.01, 0.05).map(t => ({
+  x: k95 * L[0][0] * Math.cos(t),
+  y: k95 * (L[1][0] * Math.cos(t) + L[1][1] * Math.sin(t))
+}))
+
+html`<p style="font-family: monospace">P = [ ${(s1*s1).toFixed(2)} &nbsp; ${P12.toFixed(2)} ; &nbsp; ${P12.toFixed(2)} &nbsp; ${(s2*s2).toFixed(2)} ]</p>`
+
+Plot.plot({
+  width: 420, height: 420,
+  x: {domain: [-8, 8], label: "x₁ 오차"},
+  y: {domain: [-8, 8], label: "x₂ 오차"},
+  grid: true,
+  marks: [
+    Plot.dot(pts, {x: "x", y: "y", r: 1.5, fillOpacity: 0.4, fill: "steelblue"}),
+    Plot.line(ellipse, {x: "x", y: "y", stroke: "orangered", strokeWidth: 2}),
+    Plot.ruleX([0]), Plot.ruleY([0])
+  ]
+})
+```
+
+### 선형 변환 후의 공분산
+
+$\mathbf{y} = \mathbf{A}\mathbf{x}$ 일 때, $\mathbf{y}$ 의 평균은 $\bar{\mathbf{y}} = \mathbf{A}\bar{\mathbf{x}}$ 이므로 정의에 대입하면 다음과 같다.
+
+$$
+\begin{aligned}
+\mathrm{Cov}(\mathbf{y})
+  &= E\left[ (\mathbf{A}\mathbf{x} - \mathbf{A}\bar{\mathbf{x}})
+             (\mathbf{A}\mathbf{x} - \mathbf{A}\bar{\mathbf{x}})^\mathsf{T} \right] \\
+  &= \mathbf{A}\, E\left[ (\mathbf{x} - \bar{\mathbf{x}})(\mathbf{x} - \bar{\mathbf{x}})^\mathsf{T} \right] \mathbf{A}^\mathsf{T}
+   = \mathbf{A}\mathbf{P}\mathbf{A}^\mathsf{T}
+\end{aligned}
+$$ {#eq-cov-linear}
+
+## 강의 정리
+
+이 강의에서 다룬 흐름을 순서대로 다시 정리한다.
+
+1. 여러 값이 동시에 불확실할 때, 각 값의 분산만으로는 오차가 **함께 움직이는 경향**을 나타낼 수 없었다. 그래서 분산과 공분산을 한 행렬에 담은 공분산 행렬을 정의했다.
+2. 공분산 행렬을 오차 타원으로 그려 보면, 대각 성분은 각 축($x_1$, $x_2$) 방향으로 오차가 퍼진 정도를, 비대각 성분은 타원의 기울기를 결정한다.
+3. 벡터에 행렬 $\mathbf{A}$ 를 곱하면 공분산은 $\mathbf{A}\mathbf{P}\mathbf{A}^\mathsf{T}$ 로 바뀐다. 오차 타원이 늘어나고 회전하는 것이 이 식의 그림이다.
+
+**다음 강의와의 연결**: 1강에서는 측정값으로 미지수를 추정하는 최소제곱법을 다루며, 추정값의 공분산을 구할 때 이 강의의 $\mathbf{A}\mathbf{P}\mathbf{A}^\mathsf{T}$ 를 사용한다.
+
+## 정리 문제
+
+### [이해] 공분산의 부호와 오차의 방향
+
+위치와 속도를 함께 추정하는데, 두 추정 오차의 공분산이 음수이다. 어떤 순간 위치를 실제보다 크게 추정했다면, 속도 추정은 어느 쪽으로 틀렸을 가능성이 높은가? 이유와 함께 답하라.
+
+::: {.callout-note collapse="true" icon=false}
+## 정답 보기
+
+실제보다 **작게** 추정했을 가능성이 높다. 공분산이 음수라는 것은 두 오차의 부호가 반대로 나타나는 경우가 많다는 뜻이다. 위치 오차가 양수(크게 추정)이면 속도 오차는 음수(작게 추정)일 가능성이 높다. 다만 이것은 경향이며, 이번 경우에 반드시 그렇다는 뜻은 아니다.
+:::
+
+### [사고] 상관된 두 측정의 평균
+
+같은 양을 두 번 측정했다. 두 측정 오차의 분산은 모두 $\sigma^2$ 이고 상관계수는 $\rho$ 이다. 두 측정의 평균 $\frac{1}{2}(z_1 + z_2)$ 의 분산을 $\mathbf{A}\mathbf{P}\mathbf{A}^\mathsf{T}$ 로 구하고, $\rho = 1$ 일 때 평균을 내는 것이 어떤 의미가 있는지 설명하라.
+
+::: {.callout-note collapse="true" icon=false}
+## 정답 보기
+
+$\mathbf{A} = \begin{bmatrix} \tfrac{1}{2} & \tfrac{1}{2} \end{bmatrix}$, $\mathbf{P} = \sigma^2 \begin{bmatrix} 1 & \rho \\ \rho & 1 \end{bmatrix}$ 이므로
+
+$$
+\mathbf{A}\mathbf{P}\mathbf{A}^\mathsf{T} = \frac{\sigma^2}{4}(1 + \rho + \rho + 1) = \frac{\sigma^2 (1 + \rho)}{2}
+$$
+
+- $\rho = 0$ (독립): 분산이 $\sigma^2/2$ 로 절반이 된다.
+- $\rho = 1$ (완전 상관): 분산이 $\sigma^2$ 그대로이다. 두 측정의 오차가 항상 같으므로, 두 번째 측정은 새로운 정보를 주지 않는다. 평균을 내도 정확도가 좋아지지 않는다.
+
+측정 횟수보다 **측정 오차가 서로 독립인지**가 정확도 향상을 결정한다.
+:::
