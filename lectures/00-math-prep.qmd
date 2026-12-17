@@ -537,7 +537,7 @@ $$
 $$
 
 - $\rho = 0$ (서로 독립): 분산이 $\sigma^2/2$ 로 절반이 됩니다.
-- $\rho = 1$ (완전 상관): 분산이 $\sigma^2$ 그대로입니다. 두 측정의 오차가 항상 같으므로 두 번째 측정은 새로운 정보를 주지 않고, 평균을 내도 더 정밀해지지 않습니다.
+- $\rho = 1$ (완전 양의 상관): 분산이 $\sigma^2$ 그대로입니다. 두 측정의 오차가 항상 같으므로 두 번째 측정은 새로운 정보를 주지 않고, 평균을 내도 더 정밀해지지 않습니다.
 - $\rho < 0$: 두 오차가 반대 방향으로 벗어나 평균에서 서로 상쇄되므로, 독립일 때보다도 분산이 작아집니다.
 
 측정 횟수보다 **측정 오차가 서로 독립인지**가 평균의 정밀도를 결정합니다.
@@ -556,14 +556,18 @@ fig, ax = plt.subplots(figsize=(5.5, 3.4))
 ax.plot(rho, var_mean, color="tab:blue", lw=2)
 ax.axhline(1.0, color="gray", ls="--", lw=1)
 ax.text(-0.98, 1.02, "single measurement ($\\sigma^2$)", color="gray", va="bottom", fontsize=9)
-for r, txt in [(0, "independent\n$\\sigma^2/2$"), (1, "fully correlated ($\\sigma^2$)")]:
+labels = [
+    (-1, "fully negatively correlated ($0$)", (8, 6), "left"),
+    (0, "independent\n$\\sigma^2/2$", (0, 10), "center"),
+    (1, "fully positively correlated ($\\sigma^2$)", (-8, 6), "right"),
+]
+for r, txt, off, ha in labels:
     v = (1 + r) / 2
-    ax.plot(r, v, "o", color="tab:red")
-    ax.annotate(txt, (r, v), textcoords="offset points", xytext=(-8, 6) if r == 1 else (0, 10),
-                ha="right" if r == 1 else "center", fontsize=9)
+    ax.plot(r, v, "o", color="tab:red", clip_on=False, zorder=3)
+    ax.annotate(txt, (r, v), textcoords="offset points", xytext=off, ha=ha, fontsize=9)
 ax.set_xlabel(r"correlation coefficient $\rho$")
 ax.set_ylabel("variance of the mean")
-ax.set_ylim(0, 1.2)
+ax.set_ylim(-0.05, 1.2)
 ax.grid(alpha=0.3)
 plt.tight_layout()
 plt.show()
