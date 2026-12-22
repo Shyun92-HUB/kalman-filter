@@ -1,0 +1,320 @@
+---
+title: "4강. 칼만 필터 5단계"
+description: "상태 예측, 공분산 예측, 칼만 이득, 상태 갱신, 공분산 갱신"
+date: 2026-12-22
+categories: [이론]
+jupyter: python3
+---
+
+::: {.callout-tip icon=false}
+## 이 강의를 보는 관점
+
+**핵심 질문: 행렬 칼만 필터는 한 시점에서 무엇을 어떤 순서로 계산하는가?**
+
+- 2강의 스칼라 식과 3강의 상태공간 모델을 합치면 행렬 칼만 필터의 5단계가 됨
+- 식 자체는 2강과 모양이 같음 → 새로 보아야 할 것은 **상태 사이의 공분산(비대각)이 하는 역할**
+  - 위치만 측정해도 속도가 고쳐지는 이유
+- 한 예제를 5단계 끝까지 숫자로 따라가며 각 값의 의미를 확인
+:::
+
+::: {.callout-important icon=false}
+## 핵심 요약
+
+- **예측** (①②): 모델로 상태와 공분산을 다음 시점으로 옮김 → 불확실성 증가
+- **갱신** (③④⑤): 측정과 예측을 합침 → 불확실성 감소
+- **칼만 이득** $\mathbf{K}$: 혁신을 각 상태에 얼마나 반영할지 정하는 행렬 → 측정하지 않은 상태도 측정한 상태와 상관이 있으면 고쳐짐
+- **공분산 갱신**: $\mathbf{P}^+$ 는 측정값과 무관 → 측정의 정밀도($\mathbf{R}$)와 측정 행렬($\mathbf{H}$)로 결정
+
+**핵심 수식**
+
+$$
+\begin{aligned}
+&① \;\; \hat{\mathbf{x}}_k^- = \mathbf{F}\hat{\mathbf{x}}_{k-1}^+ && \small{\text{(상태 예측)}} \\
+&② \;\; \mathbf{P}_k^- = \mathbf{F}\mathbf{P}_{k-1}^+\mathbf{F}^\mathsf{T} + \mathbf{Q} && \small{\text{(공분산 예측)}} \\
+&③ \;\; \mathbf{S}_k = \mathbf{H}\mathbf{P}_k^-\mathbf{H}^\mathsf{T} + \mathbf{R}, \;\; \mathbf{K}_k = \mathbf{P}_k^-\mathbf{H}^\mathsf{T}\mathbf{S}_k^{-1} && \small{\text{(칼만 이득)}} \\
+&④ \;\; \hat{\mathbf{x}}_k^+ = \hat{\mathbf{x}}_k^- + \mathbf{K}_k(\mathbf{z}_k - \mathbf{H}\hat{\mathbf{x}}_k^-) && \small{\text{(상태 갱신)}} \\
+&⑤ \;\; \mathbf{P}_k^+ = (\mathbf{I} - \mathbf{K}_k\mathbf{H})\mathbf{P}_k^- && \small{\text{(공분산 갱신)}}
+\end{aligned}
+$$
+:::
+
+## 5단계 한눈에 보기
+
+- 2강 스칼라 식과 행렬 식의 대응 (@eq-kf5)
+
+| 단계 | 2강 (스칼라, $h = 1$) | 행렬 |
+|---|---|---|
+| ① 상태 예측 | $\hat{x}_k^- = a\hat{x}_{k-1}^+$ | $\hat{\mathbf{x}}_k^- = \mathbf{F}\hat{\mathbf{x}}_{k-1}^+$ |
+| ② 공분산 예측 | $P_k^- = a^2P_{k-1}^+ + q$ | $\mathbf{P}_k^- = \mathbf{F}\mathbf{P}_{k-1}^+\mathbf{F}^\mathsf{T} + \mathbf{Q}$ |
+| ③ 칼만 이득 | $K_k = P_k^-/(P_k^- + R)$ | $\mathbf{K}_k = \mathbf{P}_k^-\mathbf{H}^\mathsf{T}(\mathbf{H}\mathbf{P}_k^-\mathbf{H}^\mathsf{T} + \mathbf{R})^{-1}$ |
+| ④ 상태 갱신 | $\hat{x}_k^+ = \hat{x}_k^- + K_k(z_k - \hat{x}_k^-)$ | $\hat{\mathbf{x}}_k^+ = \hat{\mathbf{x}}_k^- + \mathbf{K}_k(\mathbf{z}_k - \mathbf{H}\hat{\mathbf{x}}_k^-)$ |
+| ⑤ 공분산 갱신 | $P_k^+ = (1 - K_k)P_k^-$ | $\mathbf{P}_k^+ = (\mathbf{I} - \mathbf{K}_k\mathbf{H})\mathbf{P}_k^-$ |
+
+: {tbl-colwidths="[18,36,46]"}
+
+$$
+\begin{aligned}
+\hat{\mathbf{x}}_k^- &= \mathbf{F}\hat{\mathbf{x}}_{k-1}^+, &
+\mathbf{P}_k^- &= \mathbf{F}\mathbf{P}_{k-1}^+\mathbf{F}^\mathsf{T} + \mathbf{Q} \\
+\mathbf{K}_k &= \mathbf{P}_k^-\mathbf{H}^\mathsf{T}(\mathbf{H}\mathbf{P}_k^-\mathbf{H}^\mathsf{T} + \mathbf{R})^{-1}, &
+\hat{\mathbf{x}}_k^+ &= \hat{\mathbf{x}}_k^- + \mathbf{K}_k(\mathbf{z}_k - \mathbf{H}\hat{\mathbf{x}}_k^-), \quad
+\mathbf{P}_k^+ = (\mathbf{I} - \mathbf{K}_k\mathbf{H})\mathbf{P}_k^-
+\end{aligned}
+$$ {#eq-kf5}
+
+- ③⑤는 1강 재귀 최소제곱의 이득·공분산 갱신식에서 $\mathbf{P}_{k-1} \to \mathbf{P}_k^-$ 로 바꾼 것과 같음
+- 측정값 $\mathbf{z}_k$ 는 ④에서 처음 쓰임
+
+## 예제 설정
+
+- 등속 모델 (3강): $\mathbf{x} = [p \;\; v]^\mathsf{T}$, $\Delta t = 1$ s, $q_c = 0.1$ m²/s³
+- 이전 시점의 사후 추정: $\hat{\mathbf{x}}_{k-1}^+ = [10 \;\; 3]^\mathsf{T}$, $\mathbf{P}_{k-1}^+ = \mathrm{diag}(4, 1)$
+- 측정: 위치만, $\mathbf{H} = [1 \;\; 0]$, $R = 4$ m², 측정값 $z_k = 15$ m
+
+$$
+\mathbf{F} = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix},
+\qquad
+\mathbf{Q} = \begin{bmatrix} 0.0333 & 0.05 \\ 0.05 & 0.1 \end{bmatrix}
+$$
+
+## 예측 단계 (①②)
+
+- ① 상태 예측: $\hat{\mathbf{x}}_k^- = \mathbf{F}\hat{\mathbf{x}}_{k-1}^+ = [13 \;\; 3]^\mathsf{T}$ → 속도 3 m/s 로 1초 이동
+- ② 공분산 예측 (3강에서 계산한 값)
+
+$$
+\mathbf{P}_k^- = \begin{bmatrix} 5.0333 & 1.05 \\ 1.05 & 1.1 \end{bmatrix}
+$$
+
+- 비대각 1.05: 위치 예측 오차와 속도 예측 오차 사이의 양의 공분산 → ③④에서 쓰임
+
+## 칼만 이득 (③)
+
+- **혁신 공분산** $\mathbf{S}_k = \mathbf{H}\mathbf{P}_k^-\mathbf{H}^\mathsf{T} + \mathbf{R}$: 혁신 $\boldsymbol{\nu}_k = \mathbf{z}_k - \mathbf{H}\hat{\mathbf{x}}_k^-$ 의 공분산
+  - $\mathbf{H}\mathbf{P}_k^-\mathbf{H}^\mathsf{T}$: 예측 오차가 측정 공간으로 옮겨진 것 (0강 공분산 전파)
+  - $\mathbf{R}$: 측정 잡음
+  - 예제: $S_k = 5.0333 + 4 = 9.0333$ (2강 $P^- + R$ 과 같은 구조)
+- **칼만 이득** $\mathbf{K}_k = \mathbf{P}_k^-\mathbf{H}^\mathsf{T}\mathbf{S}_k^{-1}$ (@eq-K)
+
+$$
+\mathbf{K}_k = \frac{1}{9.0333}\begin{bmatrix} 5.0333 \\ 1.05 \end{bmatrix} = \begin{bmatrix} 0.5572 \\ 0.1162 \end{bmatrix}
+$$ {#eq-K}
+
+- $\mathbf{P}_k^-\mathbf{H}^\mathsf{T}$: $\mathbf{H} = [1 \;\; 0]$ 이라 $\mathbf{P}_k^-$ 의 첫째 열만 남음 → [위치 분산, 위치·속도 공분산]
+- $K_1 = 0.5572$: 위치에 대한 이득 → 2강 스칼라 식 $P^-/(P^- + R)$ 과 같은 값
+- $K_2 = 0.1162$: 속도에 대한 이득 → 속도를 측정하지 않았는데도 0이 아님
+  - 이유: 위치 예측 오차와 속도 예측 오차의 공분산 1.05
+  - 비대각을 0으로 바꾸면 $K_2 = 0$
+
+  [※ $K_2 = 0$ 이 되는 것은 속도를 확실히 알아서가 아님 ($P_{vv}^- = 1.1$ 그대로). 위치 측정이 속도에 대해 알려주는 것이 없어서]{.sub-note}
+
+## 상태 갱신 (④)
+
+- 혁신: $\nu_k = z_k - \mathbf{H}\hat{\mathbf{x}}_k^- = 15 - 13 = 2$ m → 예측보다 2 m 더 나아간 위치가 측정됨
+- 상태 갱신 (@eq-x-update)
+
+$$
+\hat{\mathbf{x}}_k^+ = \begin{bmatrix} 13 \\ 3 \end{bmatrix} + \begin{bmatrix} 0.5572 \\ 0.1162 \end{bmatrix} \times 2 = \begin{bmatrix} 14.1144 \\ 3.2325 \end{bmatrix}
+$$ {#eq-x-update}
+
+- 위치: 혁신 2 m 중 약 56% 반영
+- 속도: 측정하지 않았지만 3 → 3.2325 m/s
+  - 양의 공분산 = 위치 예측 오차와 속도 예측 오차가 같은 방향으로 벗어나는 경우가 많음
+  - 위치를 실제보다 작게 예측했다면(혁신 > 0) 속도도 실제보다 작게 추정했을 가능성이 높음 → 속도를 키움
+  - $z_k = 11$ (혁신 −2) 이면 반대로 속도를 줄임: $\hat{v}_k^+ = 2.7675$ m/s
+
+- 갱신 후 잔차: $z_k - \mathbf{H}\hat{\mathbf{x}}_k^+ = (1 - K_1)\nu_k = 0.886$ m → 혁신(갱신 전 잔차)보다 작음
+
+## 공분산 갱신 (⑤)
+
+- @eq-kf5 의 ⑤ 를 예제에 적용 (@eq-P-update)
+
+$$
+\mathbf{P}_k^+ = (\mathbf{I} - \mathbf{K}_k\mathbf{H})\mathbf{P}_k^- = \begin{bmatrix} 2.2288 & 0.4649 \\ 0.4649 & 0.9780 \end{bmatrix}
+$$ {#eq-P-update}
+
+- 위치 분산 5.0333 → 2.2288: 2강 스칼라 식 $(1 - K)P^-$ 와 같은 값
+- 속도 분산 1.1 → 0.9780: 측정하지 않은 속도의 불확실성도 줄어듦
+  - 줄어든 양 $= (P_{pv}^-)^2 / S_k = 1.05^2 / 9.0333 = 0.122$
+  - 공분산이 0이면 속도 분산은 줄지 않음
+
+- 측정을 반영하면 $\mathbf{P}$ 는 작아지거나 그대로 (커지지 않음) → 1강 정보 덧셈과 같은 성질
+- ⑤의 식에는 측정값 $\mathbf{z}_k$ 가 없음 → $z_k = 15$ 든 11이든 $\mathbf{P}_k^+$ 는 같음
+
+  [※ 이 식은 ③의 최적 이득을 쓸 때만 성립. 다른 이득을 쓸 때도 성립하는 일반식은 5강에서 다룸]{.sub-note}
+
+- 아래에서 측정값 $z$ 와 예측 오차의 상관계수 $\rho$ 를 바꿔 보며 확인 ($P_{pp}^- = 5.0333$, $P_{vv}^- = 1.1$ 고정)
+
+```{ojs}
+//| echo: false
+viewof zIn = Inputs.range([9, 17], {value: 15, step: 0.5, label: "측정값 z [m]"})
+viewof rho = Inputs.range([-0.9, 0.9], {value: 0.45, step: 0.01, label: "예측 오차 상관계수 ρ"})
+```
+
+```{ojs}
+//| echo: false
+Ppp = 5.0333
+Pvv = 1.1
+Ppv = rho * Math.sqrt(Ppp * Pvv)
+Rz = 4
+Sz = Ppp + Rz
+K1 = Ppp / Sz
+K2 = Ppv / Sz
+nuZ = zIn - 13
+xp = 13 + K1 * nuZ
+vp = 3 + K2 * nuZ
+Pp11 = (1 - K1) * Ppp
+Pp12 = (1 - K1) * Ppv
+Pp22 = Pvv - K2 * Ppv
+ellipse2 = (a, b, c, name) => {
+  const l11 = Math.sqrt(a), l21 = b / l11, l22 = Math.sqrt(Math.max(c - l21 * l21, 1e-9));
+  return d3.range(0, 2 * Math.PI + 0.01, 0.05).map(t => ({x: l11 * Math.cos(t), y: l21 * Math.cos(t) + l22 * Math.sin(t), name}));
+}
+ells = [...ellipse2(Ppp, Ppv, Pvv, "P⁻"), ...ellipse2(Pp11, Pp12, Pp22, "P⁺")]
+
+html`<p>K = [${K1.toFixed(4)}, ${K2.toFixed(4)}], &nbsp; 혁신 ν = ${nuZ.toFixed(1)} m</p>
+<p>x̂⁺ = [<b>${xp.toFixed(4)}</b> m, <b>${vp.toFixed(4)}</b> m/s], &nbsp;
+P⁺ = [[${Pp11.toFixed(4)}, ${Pp12.toFixed(4)}], [${Pp12.toFixed(4)}, ${Pp22.toFixed(4)}]]</p>
+<p style="font-size: 0.9em; margin-bottom: 0">
+  <svg width="28" height="10"><line x1="0" y1="5" x2="28" y2="5" stroke="steelblue" stroke-width="2"/></svg> P⁻ (갱신 전)
+  &nbsp;&nbsp;
+  <svg width="28" height="10"><line x1="0" y1="5" x2="28" y2="5" stroke="orangered" stroke-width="2"/></svg> P⁺ (갱신 후)
+</p>`
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 480, height: 320,
+  x: {label: "위치 오차 [m]", domain: [-3, 3]},
+  y: {label: "속도 오차 [m/s]", domain: [-1.5, 1.5]},
+  grid: true,
+  marks: [
+    Plot.line(ells.filter(d => d.name === "P⁻"), {x: "x", y: "y", stroke: "steelblue", strokeWidth: 2}),
+    Plot.line(ells.filter(d => d.name === "P⁺"), {x: "x", y: "y", stroke: "orangered", strokeWidth: 2})
+  ]
+})
+```
+
+- $\rho \approx 0.45$: 예제의 값 ($1.05 / \sqrt{5.0333 \times 1.1}$)
+- $\rho = 0$: $K_2 = 0$, 속도 추정값과 속도 분산 모두 그대로
+- $\rho < 0$: 혁신이 양수여도 속도를 줄임
+- $z$ 를 바꾸면 $\hat{\mathbf{x}}^+$ 만 바뀌고 $\mathbf{K}$, $\mathbf{P}^+$, 타원은 그대로
+
+## 여러 시점 반복
+
+- 5단계를 매 시점 반복하면, 위치만 측정해도 속도 추정값이 참값에 가까워짐
+
+```{python}
+#| echo: false
+#| label: fig-kf-run
+#| fig-cap: "등속 모델 칼만 필터로 위치만 측정한 경우 (R = 4 m², q_c = 0.1 m²/s³). 위: 위치, 아래: 속도(측정하지 않음). 음영은 추정값 ± 2√P"
+import numpy as np
+import matplotlib.pyplot as plt
+
+rng = np.random.default_rng(4)
+N, dt, qc, R = 60, 1.0, 0.1, 4.0
+F = np.array([[1, dt], [0, 1]])
+Q = qc * np.array([[dt**3 / 3, dt**2 / 2], [dt**2 / 2, dt]])
+H = np.array([[1.0, 0.0]])
+x = np.array([0.0, 3.0])
+xh, P = np.array([0.0, 0.0]), np.diag([100.0, 25.0])
+X, Z, XH, SD = [], [], [], []
+L = np.linalg.cholesky(Q)
+for k in range(N):
+    x = F @ x + L @ rng.standard_normal(2)
+    z = x[0] + np.sqrt(R) * rng.standard_normal()
+    xh = F @ xh; P = F @ P @ F.T + Q
+    S = (H @ P @ H.T).item() + R
+    K = (P @ H.T / S).ravel()
+    xh = xh + K * (z - xh[0]); P = (np.eye(2) - np.outer(K, H)) @ P
+    X.append(x.copy()); Z.append(z); XH.append(xh.copy()); SD.append(np.sqrt(np.diag(P)))
+X, XH, SD = np.array(X), np.array(XH), np.array(SD)
+k = np.arange(1, N + 1)
+
+fig, axs = plt.subplots(2, 1, figsize=(5.8, 4.6), sharex=True)
+axs[0].plot(k, Z, ".", color="tab:blue", alpha=0.5, label="measurement")
+axs[0].plot(k, X[:, 0], color="black", lw=1.2, label="true")
+axs[0].plot(k, XH[:, 0], color="tab:red", lw=1.5, label="estimate")
+axs[0].set_ylabel("position [m]")
+axs[0].legend(fontsize=8)
+axs[1].fill_between(k, XH[:, 1] - 2 * SD[:, 1], XH[:, 1] + 2 * SD[:, 1], color="tab:red", alpha=0.15)
+axs[1].plot(k, X[:, 1], color="black", lw=1.2)
+axs[1].plot(k, XH[:, 1], color="tab:red", lw=1.5)
+axs[1].set_ylabel("velocity [m/s]")
+axs[1].set_xlabel("time step $k$")
+for a in axs:
+    a.grid(alpha=0.3)
+plt.tight_layout()
+plt.show()
+```
+
+- 처음에는 속도를 모름 (초기 속도 0, 큰 분산) → 위치 측정이 쌓이며 위치 변화로부터 속도가 추정됨
+- 속도의 ±2√P 범위도 시간이 지나며 좁아져 일정한 폭에 머묾 (2강의 정상상태)
+
+## 무엇이 무엇으로 정해지는가
+
+| 값 | 정하는 것 | 측정값과의 관계 |
+|---|---|---|
+| $\mathbf{P}_k^-$, $\mathbf{K}_k$, $\mathbf{P}_k^+$ | $\mathbf{F}$, $\mathbf{Q}$, $\mathbf{H}$, $\mathbf{R}$, 초기 $\mathbf{P}_0$ | 무관 → 측정 전에 미리 계산 가능 |
+| $\hat{\mathbf{x}}_k^-$ | $\mathbf{F}$, 이전 추정값 | 과거 측정이 들어 있음 |
+| $\hat{\mathbf{x}}_k^+$ | 위의 값들 + 현재 측정값 $\mathbf{z}_k$ | 현재 측정이 ④에서 처음 들어감 |
+
+: {tbl-colwidths="[22,42,36]"}
+
+[※ 9강 EKF에서는 $\mathbf{F}$, $\mathbf{H}$ 를 추정값에서 계산하므로 $\mathbf{P}$, $\mathbf{K}$ 도 측정값에 간접적으로 의존]{.bullet-note}
+
+## 강의 정리
+
+::: {.tight-list}
+- 칼만 필터 5단계 (@eq-kf5): 예측(①②) → 갱신(③④⑤) 반복
+- ③ 칼만 이득 (@eq-K): $\mathbf{K} = \mathbf{P}^-\mathbf{H}^\mathsf{T}\mathbf{S}^{-1}$, $\mathbf{S} = \mathbf{H}\mathbf{P}^-\mathbf{H}^\mathsf{T} + \mathbf{R}$
+  - 측정하지 않은 상태의 이득은 측정한 상태와의 공분산에서 나옴
+- ④ 상태 갱신 (@eq-x-update): 혁신에 $\mathbf{K}$ 를 곱해 각 상태에 반영
+- ⑤ 공분산 갱신 (@eq-P-update): $\mathbf{P}$ 는 작아지거나 그대로, 측정값과 무관
+
+  [※ 측정하지 않은 상태의 분산도 공분산이 있으면 줄어듦]{.sub-note}
+:::
+
+::: {.note-emph}
+**다음 강의와의 연결: 5강에서 칼만 이득이 왜 이 식인지(추정 오차 분산을 최소로 하는 이득) 유도하고, 혁신의 성질을 다룸**
+:::
+
+## 정리 문제
+
+### [이해] 공분산이 음수였다면
+
+예제와 모든 값이 같고, 위치 예측 오차와 속도 예측 오차의 공분산만 $-1.05$ 라고 합시다. 측정값이 $z_k = 15$ 로 예측(13)보다 크게 나왔을 때 속도 추정값은 커질까요, 작아질까요? 위치 추정값과 속도 분산의 감소량은 예제와 달라질까요?
+
+::: {.callout-note collapse="true" icon=false}
+## 정답 보기
+
+속도 추정값은 **작아집니다**. 위치 추정값과 속도 분산의 감소량은 **예제와 같습니다**.
+
+- $K_2 = -1.05/9.0333 = -0.1162$ 이므로 $\hat{v}^+ = 3 - 0.1162 \times 2 = 2.7675$ m/s 입니다.
+- 공분산이 음수라는 것은 위치 예측 오차와 속도 예측 오차가 반대 방향으로 벗어나는 경우가 많다는 뜻입니다. 위치를 실제보다 작게 예측했다면(혁신 > 0) 속도는 실제보다 크게 추정했을 가능성이 높으므로, 속도를 줄입니다.
+- $K_1 = P_{pp}^-/S$ 에는 공분산이 들어가지 않으므로 위치 추정값(14.1144)은 같습니다.
+- 속도 분산이 줄어드는 양 $(P_{pv}^-)^2/S$ 는 공분산의 제곱이라 부호와 무관하게 0.122로 같습니다. 부호는 고치는 **방향**을, 크기는 고치는 **정도**를 정합니다.
+
+:::
+
+### [사고] 아주 정밀한 위치 측정 한 번
+
+예제에서 위치 센서를 매우 정밀한 것으로 바꿔 $R \to 0$ 이 되었다고 합시다. 측정 한 번으로 갱신하면 위치 분산 $P_{pp}^+$ 와 속도 분산 $P_{vv}^+$ 는 각각 어떻게 될까요? 속도 분산이 0이 되지 않는다면 그 이유는 무엇이고, 속도를 정확히 알려면 무엇이 필요할까요?
+
+::: {.callout-note collapse="true" icon=false}
+## 정답 보기
+
+$P_{pp}^+ \to 0$ 이지만 $P_{vv}^+ \to 1.1 - 1.05^2/5.0333 \approx 0.881$ 로 **0이 되지 않습니다**.
+
+- $R \to 0$ 이면 $K_1 \to 1$ 이라 위치는 측정값을 그대로 따르고, 위치 분산은 0이 됩니다.
+- 속도 분산은 $P_{vv}^- - (P_{pv}^-)^2/P_{pp}^-$ 까지만 줄어듭니다. 위치 측정은 속도 오차 중 위치 오차와 상관된 부분만 알려주기 때문입니다.
+- 상관계수 $\rho$ 로 쓰면 $P_{vv}^+ = P_{vv}^-(1 - \rho^2)$ 입니다. 예제는 $\rho \approx 0.45$ 라 속도 분산이 약 20%만 줄어듭니다.
+
+속도를 정확히 알려면 **서로 다른 시점의 위치 측정**이 필요합니다.
+
+- 한 시점의 위치는 아무리 정밀해도 속도를 알려주지 않습니다. 두 시점의 위치 차이를 시간 간격으로 나누어야 속도가 나옵니다.
+- 칼만 필터에서는 이 과정이 ②에서 $\mathbf{F}$ 가 위치와 속도 사이에 공분산을 만들고, ③④⑤에서 그 공분산을 통해 속도를 고치는 방식으로 일어납니다. 그래서 측정이 반복되어야 속도가 수렴합니다 (위의 여러 시점 반복 그림).
+- 어떤 측정으로 어떤 상태를 알 수 있는지는 8강(관측성)에서 다룹니다.
+
+:::

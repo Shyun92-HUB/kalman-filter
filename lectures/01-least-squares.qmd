@@ -3,7 +3,6 @@ title: "1강. 최소제곱법"
 description: "최소제곱, 가중최소제곱, 재귀 최소제곱"
 date: 2026-12-18
 categories: [이론]
-draft: true   # 검토 중: 사이트에 게시하지 않음 (게시할 때 이 줄 삭제)
 jupyter: python3
 ---
 

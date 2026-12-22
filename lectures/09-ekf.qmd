@@ -1,0 +1,311 @@
+---
+title: "9강. 확장 칼만 필터 (EKF)"
+description: "비선형 모델의 선형화, 자코비안, 선형화 오차, GNSS 의사거리"
+date: 2026-12-22
+categories: [이론]
+jupyter: python3
+---
+
+::: {.callout-tip icon=false}
+## 이 강의를 보는 관점
+
+**핵심 질문: 측정값이 상태의 비선형 함수일 때(예: 위성까지의 거리) 칼만 필터를 어떻게 쓰는가?**
+
+- 1~8강의 칼만 필터는 $\mathbf{z} = \mathbf{H}\mathbf{x} + \mathbf{v}$ 처럼 상태에 대해 선형인 모델을 가정
+- GNSS 의사거리는 수신기 위치에 대해 비선형 (거리 = 좌표 차이의 제곱합의 제곱근)
+- 확장 칼만 필터(EKF): 현재 추정값 근처에서 비선형 함수를 선형으로 근사해 4강의 5단계를 그대로 사용
+- 함께 보아야 할 것
+  - 근사가 언제 충분히 정확한가 (선형화 오차)
+  - 근사가 나쁘면 어떤 일이 생기는가 (나쁜 초기값, 거울해)
+:::
+
+::: {.callout-important icon=false}
+## 핵심 요약
+
+- **선형화**: 비선형 함수를 추정값 근처에서 1차 테일러 전개로 근사 → 기울기 행렬이 **자코비안**
+- **EKF**: 상태·측정 예측에는 비선형 함수 $f$, $h$ 를 그대로 쓰고, 공분산·이득 계산에만 자코비안 $\mathbf{F}$, $\mathbf{H}$ 를 씀
+- **거리 측정의 자코비안**: 위성(비컨)에서 수신기로 향하는 단위벡터
+  - GNSS 관례(시선벡터 $\mathbf{u}$ = 수신기 → 위성)로 쓰면 $\mathbf{H}$ 의 위치 부분은 $-\mathbf{u}^\mathsf{T}$
+- **선형화 오차**: 추정 오차 중 시선에 수직인 성분 $\delta_\perp$ 에 대해 약 $\delta_\perp^2/(2r)$ → GNSS에서는 대부분 무시할 수준, 가까운 비컨·나쁜 초기값에서는 커짐
+
+**핵심 수식**
+
+$$
+\begin{aligned}
+\hat{\mathbf{x}}_k^- &= f(\hat{\mathbf{x}}_{k-1}^+), \quad \mathbf{P}_k^- = \mathbf{F}_k\mathbf{P}_{k-1}^+\mathbf{F}_k^\mathsf{T} + \mathbf{Q}, \quad \mathbf{F}_k = \left.\frac{\partial f}{\partial \mathbf{x}}\right|_{\hat{\mathbf{x}}_{k-1}^+} \\
+\boldsymbol{\nu}_k &= \mathbf{z}_k - h(\hat{\mathbf{x}}_k^-), \quad \mathbf{H}_k = \left.\frac{\partial h}{\partial \mathbf{x}}\right|_{\hat{\mathbf{x}}_k^-}, \quad \mathbf{K}_k = \mathbf{P}_k^-\mathbf{H}_k^\mathsf{T}(\mathbf{H}_k\mathbf{P}_k^-\mathbf{H}_k^\mathsf{T} + \mathbf{R})^{-1}
+\end{aligned}
+$$
+:::
+
+## 비선형 모델
+
+- 상태 모델과 측정 모델이 상태의 비선형 함수인 경우 (@eq-nonlinear)
+
+$$
+\mathbf{x}_k = f(\mathbf{x}_{k-1}) + \mathbf{w}_{k-1},
+\qquad
+\mathbf{z}_k = h(\mathbf{x}_k) + \mathbf{v}_k
+$$ {#eq-nonlinear}
+
+- 예: 2차원 평면에서 위치를 아는 비컨 $\mathbf{s}$ 까지의 거리를 측정
+
+$$
+h(\mathbf{r}) = \lVert \mathbf{r} - \mathbf{s} \rVert = \sqrt{(x - s_x)^2 + (y - s_y)^2}
+$$
+
+- $\mathbf{r} = [x \;\; y]^\mathsf{T}$: 수신기 위치 (상태)
+- 위치가 2배가 되어도 거리가 2배가 되지 않음 → $\mathbf{z} = \mathbf{H}\mathbf{x}$ 형태로 쓸 수 없음
+- 문제: 가우시안 분포를 비선형 함수에 통과시키면 더 이상 가우시안이 아니고, 평균과 공분산을 0강 공분산 전파로 정확히 옮길 수 없음
+
+## 선형화와 자코비안
+
+- 기준점 $\mathbf{x}_0$ (보통 현재 추정값) 근처에서 1차 테일러 전개 (@eq-linearize)
+
+$$
+h(\mathbf{x}) \approx h(\mathbf{x}_0) + \mathbf{H}(\mathbf{x} - \mathbf{x}_0),
+\qquad
+\mathbf{H} = \left.\frac{\partial h}{\partial \mathbf{x}}\right|_{\mathbf{x}_0}
+$$ {#eq-linearize}
+
+- **자코비안** (Jacobian) $\mathbf{H}$: 각 측정을 각 상태로 편미분한 값을 모은 행렬 (행 = 측정, 열 = 상태)
+- 기하학적 의미: 상태가 1개이면 곡선의 접선, 상태가 2개이면 곡면의 접평면으로 근사
+- 3강의 이산화와 구분: 이산화는 **시간**에 대한 전개, 선형화는 **상태**에 대한 전개
+
+- 거리 측정의 자코비안
+
+$$
+\frac{\partial \lVert \mathbf{r} - \mathbf{s} \rVert}{\partial \mathbf{r}} = \frac{(\mathbf{r} - \mathbf{s})^\mathsf{T}}{\lVert \mathbf{r} - \mathbf{s} \rVert}
+$$
+
+- 비컨(위성)에서 수신기로 향하는 단위벡터 → 수신기가 비컨에서 멀어지는 방향으로 움직이면 거리가 가장 빨리 늘어남
+- GNSS 관례: **시선벡터** $\mathbf{u}$ 를 수신기 → 위성 방향 단위벡터로 정의 → 자코비안은 $-\mathbf{u}^\mathsf{T}$
+  - 부호가 붙는 이유: 미분 결과(위성 → 수신기)와 정의한 시선벡터(수신기 → 위성)의 방향이 반대라서
+
+[※ 교재에 따라 시선벡터를 $\mathbf{e}$ 로 씀. 이 노트에서는 추정 오차 $\mathbf{e}$ 와 구분하려고 $\mathbf{u}$ 사용]{.bullet-note}
+
+## EKF 식
+
+- 4강 5단계에서 두 곳만 바뀜 (@eq-ekf)
+
+$$
+\begin{aligned}
+&① \;\; \hat{\mathbf{x}}_k^- = f(\hat{\mathbf{x}}_{k-1}^+) \\
+&② \;\; \mathbf{P}_k^- = \mathbf{F}_k\mathbf{P}_{k-1}^+\mathbf{F}_k^\mathsf{T} + \mathbf{Q}, \quad \mathbf{F}_k = \partial f/\partial \mathbf{x} \,|_{\hat{\mathbf{x}}_{k-1}^+} \\
+&③ \;\; \mathbf{H}_k = \partial h/\partial \mathbf{x} \,|_{\hat{\mathbf{x}}_k^-}, \quad \mathbf{K}_k = \mathbf{P}_k^-\mathbf{H}_k^\mathsf{T}(\mathbf{H}_k\mathbf{P}_k^-\mathbf{H}_k^\mathsf{T} + \mathbf{R})^{-1} \\
+&④ \;\; \hat{\mathbf{x}}_k^+ = \hat{\mathbf{x}}_k^- + \mathbf{K}_k\left(\mathbf{z}_k - h(\hat{\mathbf{x}}_k^-)\right) \\
+&⑤ \;\; \mathbf{P}_k^+ = (\mathbf{I} - \mathbf{K}_k\mathbf{H}_k)\mathbf{P}_k^-
+\end{aligned}
+$$ {#eq-ekf}
+
+- ①④: 상태와 측정의 예측에는 비선형 함수 $f$, $h$ 를 그대로 사용
+- ②③⑤: 공분산과 이득에는 자코비안 사용 → 0강 공분산 전파를 쓰려면 선형이어야 하기 때문
+- 혁신을 $\mathbf{z}_k - \mathbf{H}_k\hat{\mathbf{x}}_k^-$ 로 쓰면 안 되는 이유: @eq-linearize 의 상수항 $h(\mathbf{x}_0) - \mathbf{H}\mathbf{x}_0$ 이 빠짐
+  - 거리 측정에서는 이 상수항이 거리 자체의 크기 (GNSS에서 약 2만 km) → 혁신이 완전히 틀림
+- $f(\hat{\mathbf{x}})$, $h(\hat{\mathbf{x}})$ 도 근사: 실제로 필요한 값은 기댓값 $E[h(\mathbf{x})]$ 이고, $h(\hat{\mathbf{x}})$ 는 그 1차 근사
+
+- 선형 칼만 필터와 다른 점: $\mathbf{F}_k$, $\mathbf{H}_k$ 가 추정값에서 계산됨 → $\mathbf{P}$, $\mathbf{K}$ 도 추정값(따라서 측정값)에 따라 달라짐 (4강 표의 예외)
+
+## 선형화 오차
+
+- 1차 근사에서 빠진 2차 항의 크기
+- 거리 측정: 추정 위치가 참 위치에서 $\boldsymbol{\delta}$ 만큼 벗어났을 때
+  - 시선 방향 성분: 거리에 1차로 반영됨 → 근사가 정확
+  - 시선에 수직인 성분 $\delta_\perp$: 거리가 2차로만 변함 → 근사에서 빠지는 양이 약 $\delta_\perp^2/(2r)$ ($r$: 거리)
+- 어림 기준 (교과서 식이 아니라 크기를 가늠하기 위한 기준): $\sigma_\perp^2/(2r) \ll \sqrt{R}$
+  - $\sigma_\perp^2$: 추정 오차 공분산의 시선 수직 방향 분산 ($\mathbf{t}^\mathsf{T}\mathbf{P}\mathbf{t}$, $\mathbf{t}$: 수직 방향 단위벡터)
+
+- GNSS: $r \approx 2 \times 10^7$ m, 위치 오차 100 m → 선형화 오차 약 $2.5 \times 10^{-4}$ m → 의사거리 잡음(수 m)에 비해 무시할 수준
+- 가까운 비컨: $r = 20$ m, 위치 오차 5 m → 약 0.6 m → 거리 잡음보다 클 수 있음
+
+- 아래에서 기준점(추정값)과 비컨까지의 거리를 바꿔 보며 선형화 오차 확인 (수신기는 $x$ 축 위에서만 움직이고, 참 위치는 $x = 0$, 비컨은 $(0, d)$)
+
+```{ojs}
+//| echo: false
+viewof x0 = Inputs.range([-30, 30], {value: 10, step: 0.5, label: "기준점(추정값) x̂ [m]"})
+viewof dB = Inputs.range([2, 40], {value: 20, step: 1, label: "비컨까지의 수직 거리 d [m]"})
+```
+
+```{ojs}
+//| echo: false
+hR = x => Math.sqrt(x * x + dB * dB)
+slope = x0 / hR(x0)
+lin = x => hR(x0) + slope * (x - x0)
+linErr = hR(0) - lin(0)
+xsR = d3.range(-40, 40.01, 0.5)
+html`<p>참 거리 h(0) = ${hR(0).toFixed(2)} m, &nbsp; 선형 근사 값 = ${lin(0).toFixed(2)} m, &nbsp;
+선형화 오차 = <b>${linErr.toFixed(3)}</b> m (어림값 x̂²/(2d) = ${(x0 * x0 / (2 * dB)).toFixed(3)} m)</p>
+<p style="font-size: 0.9em; margin-bottom: 0">
+  <svg width="28" height="10"><line x1="0" y1="5" x2="28" y2="5" stroke="black" stroke-width="2"/></svg> 실제 거리 h(x)
+  &nbsp;&nbsp;
+  <svg width="28" height="10"><line x1="0" y1="5" x2="28" y2="5" stroke="orangered" stroke-width="2"/></svg> x̂ 에서의 선형 근사
+</p>`
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 640, height: 280,
+  x: {label: "수신기 위치 x [m]", domain: [-40, 40]},
+  y: {label: "비컨까지 거리 [m]", grid: true, domain: [0, 60]},
+  marks: [
+    Plot.line(xsR.map(x => ({x, y: hR(x)})), {x: "x", y: "y", stroke: "black", strokeWidth: 2}),
+    Plot.line(xsR.map(x => ({x, y: lin(x)})), {x: "x", y: "y", stroke: "orangered", strokeWidth: 1.5}),
+    Plot.dot([{x: x0, y: hR(x0)}], {x: "x", y: "y", r: 5, fill: "orangered"}),
+    Plot.ruleX([0], {stroke: "gray", strokeDasharray: "3,3"}),
+    Plot.link([{x1: 0, y1: lin(0), x2: 0, y2: hR(0)}], {x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke: "steelblue", strokeWidth: 3})
+  ]
+})
+```
+
+- 파란 세로선: 참 위치($x = 0$)에서 실제 거리와 선형 근사의 차이 (선형화 오차)
+- 이 예에서 위치 오차는 모두 시선(세로 방향)에 수직 → 기준점이 참값에서 멀수록, 비컨이 가까울수록 오차가 커짐
+
+## 나쁜 초기값과 거울해
+
+- 선형화 오차가 크면
+  - 갱신이 잘못된 방향·크기로 이루어짐
+  - $\mathbf{P}$ 는 선형 모델을 가정해 줄어듦 → 실제 오차보다 작게 계산(과신) → 이후 측정을 덜 반영해 수렴이 느려짐
+- 대책
+  - 초기값을 최소제곱(반복 계산)으로 먼저 구해 시작 (GNSS에서는 첫 epoch를 최소제곱 또는 Bancroft 해법으로)
+  - 반복 EKF ([참고] 상자)
+
+- **거울해**: 비컨 배치에 따라 측정을 똑같이 설명하는 해가 둘 이상 있는 경우
+  - 예: 비컨 2개가 한 직선 위에 있으면, 그 직선에 대해 대칭인 두 위치에서 거리가 같음
+  - 초기값이 반대쪽에 있으면 반대쪽 해로 수렴 → 혁신이 정상이라 NIS로도 알 수 없음
+
+```{python}
+#| echo: false
+#| label: fig-ekf-init
+#| fig-cap: "정지 수신기(★)를 비컨 거리로 추정한 EKF의 추정값 궤적(○: 초기값). 왼쪽: 비컨 3개, 좋은 초기값(초록)과 나쁜 초기값(빨강). 오른쪽: 비컨 2개가 한 직선 위에 있을 때, 반대쪽 초기값에서 거울해로 수렴"
+import numpy as np
+import matplotlib.pyplot as plt
+
+def ekf(beacons, truth, x0, P0, R=0.25, T=30, seed=1):
+    rng = np.random.default_rng(seed); xh = np.array(x0, float); P = np.eye(2) * P0; out = [xh.copy()]
+    for k in range(T):
+        P = P + np.eye(2) * 1e-6
+        for b in beacons:
+            z = np.linalg.norm(truth - b) + np.sqrt(R) * rng.standard_normal()
+            d = xh - b; r = np.linalg.norm(d); H = (d / r)[None, :]
+            S = H @ P @ H.T + R; K = P @ H.T / S
+            xh = xh + (K * (z - r)).ravel(); P = (np.eye(2) - K @ H) @ P
+        out.append(xh.copy())
+    return np.array(out)
+
+tr = np.array([8, 6.0])
+B3 = np.array([[0, 0], [20, 0], [10, 15.0]])
+B2 = np.array([[0, 0], [20, 0.0]])
+fig, axs = plt.subplots(1, 2, figsize=(7.4, 3.4))
+for ax, B, cases in [(axs[0], B3, [([9, 5], 4, "tab:green"), ([-15, 25], 900, "tab:red")]),
+                     (axs[1], B2, [([8, -6], 900, "tab:red")])]:
+    ax.plot(B[:, 0], B[:, 1], "ks", ms=7, label="beacon")
+    ax.plot(*tr, "*", color="gold", mec="black", ms=14, label="true")
+    for x0, P0, c in cases:
+        o = ekf(B, tr, x0, P0)
+        ax.plot(o[:, 0], o[:, 1], ".-", color=c, lw=1, ms=3)
+        ax.plot(*o[0], "o", mfc="none", mec=c, ms=8)
+    ax.set_aspect("equal"); ax.grid(alpha=0.3); ax.set_xlabel("x [m]")
+axs[0].set_ylabel("y [m]")
+axs[1].axhline(0, color="gray", lw=0.8, ls="--")
+axs[0].set_title("3 beacons", fontsize=9); axs[1].set_title("2 beacons on a line (mirror)", fontsize=9)
+axs[0].legend(fontsize=7, loc="upper left")
+plt.tight_layout()
+plt.show()
+```
+
+- 왼쪽: 나쁜 초기값(빨강)도 결국 참값 쪽으로 가지만, 첫 갱신 뒤 $\mathbf{P}$ 를 과신해 천천히 수렴
+- 오른쪽: 비컨을 잇는 직선(점선) 아래쪽 초기값은 아래쪽 거울해로 수렴
+
+:::: {.note-box}
+<details>
+<summary><b>[참고] 반복 EKF (iterated EKF, IEKF)</b></summary>
+
+- 갱신한 추정값에서 $\mathbf{H}$ 와 $h$ 를 다시 계산해 갱신을 반복
+- 측정 모델의 비선형성이 클 때(가까운 비컨, 나쁜 초기값) 선형화 오차를 줄임
+- 상태 예측의 비선형성은 줄이지 못함
+- GNSS 의사거리처럼 선형화 오차가 작으면 효과가 거의 없음
+
+</details>
+::::
+
+## GNSS 적용: 의사거리 측위
+
+- 위성 $j$ 의 의사거리 모델
+
+$$
+\rho^j = \lVert \mathbf{r}^j - \mathbf{r} \rVert + c\,\delta t_r - c\,\delta t^j + I^j + T^j + \varepsilon^j
+$$
+
+- $\mathbf{r}^j$: 위성 위치, $\mathbf{r}$: 수신기 위치, $c\,\delta t_r$: 수신기 시계 바이어스 (상태)
+- $c\,\delta t^j$ (위성 시계), $I^j$ (전리층), $T^j$ (대류권): 모델이나 보정 정보로 계산하는 값
+- 상태 $[\mathbf{r};\; c\,\delta t_r]$ 에 대한 자코비안의 한 행
+
+$$
+\mathbf{H}^j = \begin{bmatrix} -\mathbf{u}^{j\,\mathsf{T}} & 1 \end{bmatrix}
+$$
+
+- 보정값은 혁신(측정 예측값 $h(\hat{\mathbf{x}}^-)$) 에만 들어가고 $\mathbf{H}$ 에는 들어가지 않음 (상태와 무관한 값이라 미분하면 0)
+- 보정값이 빠지거나 틀리면
+  - 모든 위성에 공통인 부분: 수신기 시계 상태가 흡수
+  - 위성마다 다른 부분: 일부가 위치로 흡수되어 위치 오차가 됨
+  - 상태가 흡수한 부분은 이후의 혁신에 잘 드러나지 않음 → NIS로 찾기 어려움
+- 선형화 오차는 무시할 수준이므로, 첫 epoch를 최소제곱으로 초기화하면 이후 EKF는 선형 칼만 필터와 거의 같게 동작
+
+## 강의 정리
+
+::: {.tight-list}
+- 선형화 (@eq-linearize): 추정값 근처에서 1차 테일러 전개, 기울기 = 자코비안
+- EKF (@eq-ekf): 예측에는 $f$, $h$ 그대로, 공분산·이득에는 자코비안
+
+  [※ 혁신은 $\mathbf{z} - h(\hat{\mathbf{x}}^-)$ 로 계산]{.sub-note}
+- 거리 측정의 자코비안: 위성 → 수신기 단위벡터, GNSS 관례로는 $-\mathbf{u}^\mathsf{T}$
+- 선형화 오차: 시선 수직 오차 $\delta_\perp$ 에 대해 약 $\delta_\perp^2/(2r)$ → GNSS는 무시 가능, 가까운 비컨·나쁜 초기값은 주의
+- 나쁜 초기값: 과신으로 수렴이 느려지거나 거울해로 수렴 → 최소제곱 초기화
+:::
+
+::: {.note-emph}
+**다음 강의와의 연결: 10강에서 미래의 측정까지 써서 과거의 추정값을 다시 고치는 RTS 스무더를 다룸**
+:::
+
+## 정리 문제
+
+### [이해] 혁신을 선형식으로 계산하는 실수
+
+GNSS 의사거리 EKF를 구현하면서 혁신을 $\mathbf{z} - h(\hat{\mathbf{x}}^-)$ 대신 $\mathbf{z} - \mathbf{H}\hat{\mathbf{x}}^-$ 로 계산했습니다. 혁신의 크기는 대략 어느 정도가 될까요? 이 실수는 쉽게 발견될까요?
+
+::: {.callout-note collapse="true" icon=false}
+## 정답 보기
+
+혁신이 **위성까지의 거리 수준(약 2만 km)**으로 커지므로 곧바로 발견됩니다.
+
+- $\mathbf{H}\hat{\mathbf{x}}^- = -\mathbf{u}^{j\,\mathsf{T}}\hat{\mathbf{r}} + c\,\delta\hat{t}_r$ 은 수신기 위치를 시선 방향으로 투영한 값일 뿐, 위성까지의 거리가 아닙니다.
+- @eq-linearize 의 상수항 $h(\mathbf{x}_0) - \mathbf{H}\mathbf{x}_0$ 이 빠졌고, 이 값이 거리 자체의 크기를 담고 있습니다.
+- NIS가 엄청나게 커지고 추정값이 첫 갱신에서 크게 튀므로 쉽게 드러납니다.
+
+선형 칼만 필터에서는 $h(\mathbf{x}) = \mathbf{H}\mathbf{x}$ 라 두 식이 같았지만, EKF에서는 측정 예측에 반드시 비선형 함수 $h$ 를 써야 합니다.
+
+:::
+
+### [사고] NIS가 정상인데 틀린 위치
+
+평면 위의 정지 수신기를 두 비컨까지의 거리로 추정합니다. 두 비컨은 동서 방향 직선 위에 있고, 수신기는 실제로 직선의 북쪽에 있습니다. 초기값을 직선의 남쪽으로 잡았더니 필터가 남쪽의 한 점으로 수렴했고, 그 뒤 NIS는 내내 정상 범위였습니다. 왜 NIS가 이 오류를 알려주지 못할까요? 이 문제를 피하려면 어떻게 해야 할까요?
+
+::: {.callout-note collapse="true" icon=false}
+## 정답 보기
+
+남쪽의 점은 비컨을 잇는 직선에 대해 참 위치와 **대칭(거울해)**이라, 두 비컨까지의 거리가 참 위치와 똑같기 때문입니다.
+
+- 필터가 거울해에 있으면 측정 예측값 $h(\hat{\mathbf{x}})$ 가 실제 측정값과 잡음 수준으로 일치합니다. 혁신이 정상 크기이므로 NIS도 정상입니다.
+- NIS는 "측정이 모델과 맞는지"를 볼 뿐, 측정을 똑같이 설명하는 다른 해가 있는지는 알 수 없습니다.
+- 선형 모델에는 해가 하나뿐이라 이런 일이 없습니다. 비선형 모델에서만 생기는 문제입니다.
+
+피하는 방법은 **두 해를 구분해 주는 정보**를 더하는 것입니다.
+
+- 직선 밖에 비컨을 하나 더 두면 거울해의 거리가 달라져 구분됩니다 (8강 관측성과 같은 생각).
+- 수신기가 어느 쪽에 있는지에 대한 사전 정보로 초기값을 올바른 쪽에 잡습니다.
+- 수신기가 움직이면 배치가 바뀌면서 두 해가 구분될 수 있습니다.
+
+GNSS에서는 위성이 하늘 전체에 흩어져 있고 지구 반대편의 해는 물리적으로 버릴 수 있어 이 문제가 거의 없지만, 위성 수가 적거나 배치가 나쁠 때는 같은 원리가 적용됩니다.
+
+:::
