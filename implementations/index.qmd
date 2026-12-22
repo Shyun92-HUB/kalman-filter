@@ -18,7 +18,7 @@ GNSS 측위 프로그램을 직접 구현하고, 갱신할 때마다 무엇이 �
 | SPP | 최소제곱, EKF | GPS, GLONASS, Galileo, BeiDou, QZSS | 단일 | MATLAB |
 | DGNSS | 최소제곱, EKF | GPS, GLONASS, Galileo, BeiDou | 단일, 이중 (IF) | MATLAB |
 | RTK | EKF + LAMBDA | GPS, Galileo, BeiDou, QZSS | 단일, 이중 | MATLAB |
-| PPP | EKF (float) | GPS | 이중 (IF) | MATLAB |
+| PPP | EKF (float) | GPS, Galileo, BeiDou, QZSS | 이중 (IF) | MATLAB |
 
 공통 기능: 위성 단위 이상치 검출·제거 (FDE)
 
@@ -26,6 +26,7 @@ GNSS 측위 프로그램을 직접 구현하고, 갱신할 때마다 무엇이 �
 
 | 날짜 | 버전 | 갱신 내용 | 주요 결과 | 변경 내역 |
 |---|---|---|---|---|
+| 2026-12-22 | - | **다중 GNSS PPP 구현**<br>Galileo, BeiDou, QZSS 추가 (시스템별 IF 조합, 시스템 간 편향(ISB) 상태), CODE MGEX 제품 사용 | SUWN 정지, G → G+E: 5 cm 수렴 1.32 → 0.28시간, 24시간 오차 E −0.8, N +1.8, U −4.3 mm<br>CHWN 정지, G → G+E+C+J: 5 cm 수렴 3.08 → 1.50시간 (참값이 없어 각자의 24시간 해 기준)<br>BeiDou를 더하면 높이가 약 1 cm 이동 (원인 확인 중) | [PR #7](https://github.com/Shyun92-HUB/gnss-positioning/pull/7) |
 | 2026-12-21 | - | **다중 GNSS RTK 구현**<br>시스템별 이중차분 (Galileo, BeiDou, QZSS 추가), 부분 모호정수 결정(Partial AR)·fix-and-hold 옵션, BeiDou GEO·IGSO 모호정수 float 유지, 시스템별 수신기 안테나 보정 | CHWN→PUSN 정지, G → G+E: 고정해 수평 RMS E 3.3 → 3.0, N 2.3 → 1.7 mm, 이동 오고정 4 → 0<br>G+E는 고정 epoch 수가 G의 40~60%로 줄어듦<br>BeiDou B1I+B3I 정지: GEO·IGSO float 유지로 고정 epoch 6 → 1841 | [PR #6](https://github.com/Shyun92-HUB/gnss-positioning/pull/6) |
 | 2026-12-17 | - | **다중 GNSS DGNSS 구현**<br>GPS, GLONASS, Galileo, BeiDou / 단일·이중 주파수 | CHWN→PUSN 34.8 km, G → G+R+E+C: 수평 RMS 0.421 → 0.278 m<br>RTKLIB DGPS와 3D 차이 RMS 약 2 mm | [PR #4](https://github.com/Shyun92-HUB/gnss-positioning/pull/4) |
 | 2026-12-17 | - | **다중 GNSS SPP 구현**<br>Galileo·QZSS, BeiDou, GLONASS 추가, 시스템 간 편향 추정, Galileo BGD 검증 | G → G+E+C: 사용 위성 8.1 → 25.1개, 수평 RMS 0.997 → 0.802 m<br>GLONASS를 더하면 수평 정확도가 나빠짐 (방송궤도·시계 오차 3.27 m) | [PR #3](https://github.com/Shyun92-HUB/gnss-positioning/pull/3) |
