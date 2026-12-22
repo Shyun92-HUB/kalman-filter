@@ -5,6 +5,26 @@
     <lastmod>2026-12-08T07:28:13.858Z</lastmod>
   </url>
   <url>
+    <loc>https://shyun92-hub.github.io/kalman-filter/lectures/09-ekf.html</loc>
+    <lastmod>2026-12-22T10:58:08.193Z</lastmod>
+  </url>
+  <url>
+    <loc>https://shyun92-hub.github.io/kalman-filter/lectures/07-state-augmentation.html</loc>
+    <lastmod>2026-12-22T10:58:07.857Z</lastmod>
+  </url>
+  <url>
+    <loc>https://shyun92-hub.github.io/kalman-filter/lectures/05-kalman-gain.html</loc>
+    <lastmod>2026-12-22T10:58:07.835Z</lastmod>
+  </url>
+  <url>
+    <loc>https://shyun92-hub.github.io/kalman-filter/lectures/03-state-space.html</loc>
+    <lastmod>2026-12-22T10:58:07.505Z</lastmod>
+  </url>
+  <url>
+    <loc>https://shyun92-hub.github.io/kalman-filter/lectures/01-least-squares.html</loc>
+    <lastmod>2026-12-22T10:58:07.136Z</lastmod>
+  </url>
+  <url>
     <loc>https://shyun92-hub.github.io/kalman-filter/index.html</loc>
     <lastmod>2026-12-08T07:28:13.527Z</lastmod>
   </url>
@@ -14,11 +34,27 @@
   </url>
   <url>
     <loc>https://shyun92-hub.github.io/kalman-filter/implementations/index.html</loc>
-    <lastmod>2026-12-21T13:07:51.524Z</lastmod>
+    <lastmod>2026-12-22T11:03:26.548Z</lastmod>
   </url>
   <url>
     <loc>https://shyun92-hub.github.io/kalman-filter/lectures/00-math-prep.html</loc>
     <lastmod>2026-12-17T14:55:32.454Z</lastmod>
+  </url>
+  <url>
+    <loc>https://shyun92-hub.github.io/kalman-filter/lectures/02-kf-1d.html</loc>
+    <lastmod>2026-12-22T10:58:07.474Z</lastmod>
+  </url>
+  <url>
+    <loc>https://shyun92-hub.github.io/kalman-filter/lectures/04-kf-5steps.html</loc>
+    <lastmod>2026-12-22T10:58:07.511Z</lastmod>
+  </url>
+  <url>
+    <loc>https://shyun92-hub.github.io/kalman-filter/lectures/06-consistency.html</loc>
+    <lastmod>2026-12-22T10:58:07.850Z</lastmod>
+  </url>
+  <url>
+    <loc>https://shyun92-hub.github.io/kalman-filter/lectures/08-observability.html</loc>
+    <lastmod>2026-12-22T10:58:08.172Z</lastmod>
   </url>
   <url>
     <loc>https://shyun92-hub.github.io/kalman-filter/lectures/index.html</loc>

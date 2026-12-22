@@ -390,7 +390,7 @@ ul.task-list li input[type="checkbox"] {
 <tr class="even">
 <td>PPP</td>
 <td>EKF (float)</td>
-<td>GPS</td>
+<td>GPS, Galileo, BeiDou, QZSS</td>
 <td>이중 (IF)</td>
 <td>MATLAB</td>
 </tr>
@@ -419,41 +419,48 @@ ul.task-list li input[type="checkbox"] {
 </thead>
 <tbody>
 <tr class="odd">
+<td>2026-12-22</td>
+<td>-</td>
+<td><strong>다중 GNSS PPP 구현</strong><br>Galileo, BeiDou, QZSS 추가 (시스템별 IF 조합, 시스템 간 편향(ISB) 상태), CODE MGEX 제품 사용</td>
+<td>SUWN 정지, G → G+E: 5 cm 수렴 1.32 → 0.28시간, 24시간 오차 E −0.8, N +1.8, U −4.3 mm<br>CHWN 정지, G → G+E+C+J: 5 cm 수렴 3.08 → 1.50시간 (참값이 없어 각자의 24시간 해 기준)<br>BeiDou를 더하면 높이가 약 1 cm 이동 (원인 확인 중)</td>
+<td><a href="https://github.com/Shyun92-HUB/gnss-positioning/pull/7">PR #7</a></td>
+</tr>
+<tr class="even">
 <td>2026-12-21</td>
 <td>-</td>
 <td><strong>다중 GNSS RTK 구현</strong><br>시스템별 이중차분 (Galileo, BeiDou, QZSS 추가), 부분 모호정수 결정(Partial AR)·fix-and-hold 옵션, BeiDou GEO·IGSO 모호정수 float 유지, 시스템별 수신기 안테나 보정</td>
 <td>CHWN→PUSN 정지, G → G+E: 고정해 수평 RMS E 3.3 → 3.0, N 2.3 → 1.7 mm, 이동 오고정 4 → 0<br>G+E는 고정 epoch 수가 G의 40~60%로 줄어듦<br>BeiDou B1I+B3I 정지: GEO·IGSO float 유지로 고정 epoch 6 → 1841</td>
 <td><a href="https://github.com/Shyun92-HUB/gnss-positioning/pull/6">PR #6</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>2026-12-17</td>
 <td>-</td>
 <td><strong>다중 GNSS DGNSS 구현</strong><br>GPS, GLONASS, Galileo, BeiDou / 단일·이중 주파수</td>
 <td>CHWN→PUSN 34.8 km, G → G+R+E+C: 수평 RMS 0.421 → 0.278 m<br>RTKLIB DGPS와 3D 차이 RMS 약 2 mm</td>
 <td><a href="https://github.com/Shyun92-HUB/gnss-positioning/pull/4">PR #4</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>2026-12-17</td>
 <td>-</td>
 <td><strong>다중 GNSS SPP 구현</strong><br>Galileo·QZSS, BeiDou, GLONASS 추가, 시스템 간 편향 추정, Galileo BGD 검증</td>
 <td>G → G+E+C: 사용 위성 8.1 → 25.1개, 수평 RMS 0.997 → 0.802 m<br>GLONASS를 더하면 수평 정확도가 나빠짐 (방송궤도·시계 오차 3.27 m)</td>
 <td><a href="https://github.com/Shyun92-HUB/gnss-positioning/pull/3">PR #3</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>2026-12-15</td>
 <td>-</td>
 <td><strong>PPP 구현</strong><br>정밀궤도·시계, 오차 모델, IF float EKF</td>
 <td>SUWN 정지 24시간 오차 U −5.8 mm<br>5 cm 수렴 1.32시간 (RTKLIB 1.72시간)</td>
 <td><a href="https://github.com/Shyun92-HUB/gnss-positioning/pull/2">PR #2</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>2026-12-15</td>
 <td>-</td>
 <td><strong>RTK 구현</strong><br>이중차분 EKF, 사이클 슬립 검출, LAMBDA, 전리층·대류권 상태, 안테나 PCO/PCV, 1초 자료</td>
 <td>18~35 km 3개 기선 오고정 0<br>RTKLIB과 위치 차이 중앙값 1~14 mm</td>
 <td><a href="https://github.com/Shyun92-HUB/gnss-positioning/pull/1">PR #1</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>2026-12-11 ~ 13</td>
 <td>-</td>
 <td><strong>초기 구현</strong><br>GPS L1 SPP (최소제곱 / EKF), DGNSS (단일·이중 주파수), 위성 단위 이상치 검출·제거 (FDE)</td>
