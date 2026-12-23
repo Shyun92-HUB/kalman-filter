@@ -4,6 +4,11 @@ description: "기대값·분산, 공분산 행렬, 가우시안 분포"
 date: 2026-12-17
 categories: [이론]
 jupyter: python3
+format: live-html
+pyodide:
+  packages:
+    - numpy
+    - matplotlib
 ---
 
 ::: {.callout-tip icon=false}
@@ -450,7 +455,6 @@ plt.tight_layout()
 plt.show()
 ```
 
-
 ::: {.note-emph}
 **칼만 필터와의 연결: 칼만 필터는 추정값($\hat{\mathbf{x}}$)과 공분산 행렬($\mathbf{P}$), 두 가지만 계속 갱신함**
 
@@ -573,3 +577,185 @@ plt.tight_layout()
 plt.show()
 ```
 :::
+
+## Python 코드로 직접 실행해보기 {.run-code}
+
+- 코드에서 값을 바꾸고 **Run Code** 를 누르면 브라우저에서 바로 실행됨
+- **Start Over** 를 누르면 코드가 처음 상태로 돌아감
+
+### 표본평균과 기댓값
+
+- 코드: 기댓값 10, 표준편차 2인 가우시안 분포에서 측정값 `N` 개를 뽑아 표본평균을 계산
+- 출력
+  - `표본평균`: 뽑은 측정값 `N` 개의 평균
+  - `기댓값`: 분포의 기댓값 (10)
+- 확인할 것
+  - 같은 `N` 으로 여러 번 실행 → 표본평균이 실행할 때마다 달라지는지
+  - `N` 을 10 → 100 → 10000 으로 늘림 → 표본평균이 기댓값(10)에 얼마나 가까워지는지
+
+```{pyodide}
+import numpy as np
+
+# 설정
+N = 10            # 측정 횟수: 10, 100, 10000 으로 바꿔 보세요
+mu, sigma = 10, 2 # 측정값 분포의 기댓값, 표준편차
+
+# 기댓값 mu, 표준편차 sigma 인 가우시안 분포에서 측정값 N개를 뽑음
+x = np.random.default_rng().normal(mu, sigma, N)
+
+# 표본평균(측정값의 평균)과 기댓값 비교
+print("표본평균 :", round(x.mean(), 3))
+print("기댓값   :", mu)
+```
+
+### 비대각 성분(공분산)의 의미
+
+- 코드: 상관계수 `rho` 인 두 오차 $(x_1, x_2)$ 를 20000쌍 뽑고, $x_1$ 값을 폭 1인 구간으로 나누어 구간마다 $x_2$ 의 평균을 계산
+- 출력
+  - `공분산으로 계산한 기울기`: $\frac{\sigma_{12}}{\sigma_1^2}$
+  - `빨간 점들로 구한 기울기`: 구간별 $x_2$ 평균에 직선을 맞춰 구한 기울기
+  - 그림: 전체 표본(회색), 구간별 $x_2$ 평균(빨간 점), 기울기 $\frac{\sigma_{12}}{\sigma_1^2}$ 인 직선(검은 선)
+- 확인할 것
+  - `rho` 를 양수 → 0 → 음수로 바꿈 → 빨간 점들이 오른쪽 위로, 수평으로, 오른쪽 아래로 놓이는지
+  - 빨간 점들이 검은 직선 위에 놓이는지, 출력된 두 기울기가 비슷한지
+  - `s1`, `s2` 를 바꿈 → 같은 `rho` 에서도 기울기가 달라지는지
+
+```{pyodide}
+import numpy as np
+import matplotlib.pyplot as plt
+
+# 설정
+rho = 0.6               # 상관계수: -0.9 ~ 0.9 로 바꿔 보세요
+s1, s2 = 2.0, 1.0       # x1, x2 오차의 표준편차: 0.5 ~ 4 로 바꿔 보세요
+
+# 공분산 행렬: 대각 = 분산, 비대각 = 공분산 (σ12 = ρ σ1 σ2)
+Sigma = np.array([[s1**2,       rho*s1*s2],
+                  [rho*s1*s2,   s2**2    ]])
+
+# 기댓값 0, 공분산 Sigma 인 2변수 가우시안에서 오차 쌍 (x1, x2) 를 20000개 뽑음
+x = np.random.default_rng(1).multivariate_normal([0, 0], Sigma, 20000)
+
+# x1 을 폭 1인 구간으로 나누고, 구간마다 x2 의 평균을 계산 (표본이 50개 이상인 구간만)
+edges = np.arange(-3*s1, 3*s1 + 1, 1.0)
+centers, means = [], []
+for lo, hi in zip(edges[:-1], edges[1:]):
+    in_bin = (x[:, 0] >= lo) & (x[:, 0] < hi)
+    if in_bin.sum() >= 50:
+        centers.append(x[in_bin, 0].mean())
+        means.append(x[in_bin, 1].mean())
+
+# 공분산으로 계산한 기울기와, 빨간 점들에 직선을 맞춰 구한 기울기 비교
+slope = Sigma[0, 1] / Sigma[0, 0]
+print("공분산으로 계산한 기울기 σ12/σ1² :", round(slope, 3))
+print("빨간 점들로 구한 기울기          :", round(np.polyfit(centers, means, 1)[0], 3))
+
+# 그림: 전체 표본(회색), 구간별 x2 평균(빨간 점), 기울기 σ12/σ1² 인 직선(검은 선)
+L = 12                  # 축 범위 고정: 설정을 바꿔도 같은 눈금에서 비교
+plt.figure(figsize=(5, 5))
+plt.scatter(x[:, 0], x[:, 1], s=1, alpha=0.1, color="gray")
+plt.plot(centers, means, "o", color="tab:red")
+t = np.array([-L, L])
+plt.plot(t, slope * t, color="black")
+plt.xlim(-L, L); plt.ylim(-L, L)
+plt.gca().set_aspect("equal")   # 가로·세로 눈금 간격을 같게
+plt.xlabel("x1 error"); plt.ylabel("x2 error"); plt.title(f"rho = {rho}, s1 = {s1}, s2 = {s2}")
+plt.grid(alpha=0.3); plt.show()
+```
+
+[※ 한 값의 오차를 알면 상관된 다른 값의 오차도 짐작 가능 → 4강에서 위치만 측정해도 속도가 고쳐지는 원리 (칼만 이득의 속도 성분 $P_{pv}^-/S$ 도 같은 모양)]{.bullet-note}
+
+### 공분산 전파 확인
+
+- 코드: 공분산 $\boldsymbol{\Sigma}$ 인 $\mathbf{x}$ 표본 5000개에 $\mathbf{A}$ 를 곱해 $\mathbf{y} = \mathbf{A}\mathbf{x}$ 를 만들고, 공분산 전파 식의 결과 $\mathbf{A}\boldsymbol{\Sigma}\mathbf{A}^\mathsf{T}$ 와 $\mathbf{y}$ 의 표본 공분산을 비교
+  - `A` $= \begin{bmatrix} 1 & dt \\ 0 & 1 \end{bmatrix}$
+- 출력
+  - `A Σ Aᵀ`: 표본 없이 공분산 전파 식으로 계산한 값
+  - `y의 표본 공분산`: 표본 5000개로 직접 잰 값
+  - 그림: 왼쪽 $\mathbf{x}$, 오른쪽 $\mathbf{y}$ (점은 표본, 검은 타원은 식으로 계산한 2σ 범위)
+- 확인할 것
+  - `A Σ Aᵀ` 와 `y의 표본 공분산` 이 비슷한지 → 공분산 전파 식이 실제 표본의 퍼짐을 예측하는지
+  - `dt` 를 0 → 1 → 3 으로 바꿈 → 비대각 값과 타원의 기울기가 어떻게 변하는지 ($\boldsymbol{\Sigma}$ 의 비대각은 0)
+
+```{pyodide}
+import numpy as np
+import matplotlib.pyplot as plt
+
+# 설정
+dt = 1.0                          # 0, 1, 3 으로 바꿔 보세요
+A = np.array([[1, dt],
+              [0, 1 ]])           # 변환 행렬
+Sigma = np.array([[4, 0],
+                  [0, 1]])        # x 의 공분산: x1, x2 사이 공분산 0
+
+# x 표본 5000개를 뽑고, 각 표본에 A 를 곱해 y = A x 를 만듦
+x = np.random.default_rng(0).multivariate_normal([0, 0], Sigma, 5000)
+y = x @ A.T
+
+# 공분산 전파 식으로 계산한 y 의 공분산
+C = A @ Sigma @ A.T
+
+# 식으로 계산한 값과 표본으로 구한 값 비교
+print("A Σ Aᵀ =\n", C)
+print("y의 표본 공분산 =\n", np.cov(y.T).round(2))
+
+# 공분산 행렬로 "k-시그마 타원"을 그리기 위한 함수
+#   - k-시그마 타원: 1변수의 ±kσ 범위를 2변수로 넓힌 것 (k = 2 이면 2σ 범위)
+#     타원의 크기와 기울기는 공분산 행렬이 정함
+#   - 입력 cov: 타원을 그릴 공분산 행렬 (아래 그림에서 Sigma 와 C 를 넣음)
+#   - 출력: 타원 테두리 위의 점 200개의 좌표
+def ellipse(cov, k=2):
+    t = np.linspace(0, 2*np.pi, 200)                 # 각도 200개
+    circle = np.vstack([np.cos(t), np.sin(t)])      # 반지름 1인 원 위의 점들
+    L = np.linalg.cholesky(cov)                      # cov = L Lᵀ 를 만족하는 행렬 L
+    # 원(공분산 I)에 L 을 곱하면 공분산 전파로 L I Lᵀ = cov 모양의 타원이 됨, k 배 확대
+    return L @ circle * k
+
+# 그림: 왼쪽 x, 오른쪽 y (점: 표본, 검은 타원: 식으로 계산한 2σ 범위)
+fig, ax = plt.subplots(1, 2, figsize=(8, 4))
+ax[0].scatter(x[:, 0], x[:, 1], s=2, alpha=0.2); ax[0].plot(*ellipse(Sigma), color="black")
+ax[0].set_title("x")
+ax[1].scatter(y[:, 0], y[:, 1], s=2, alpha=0.2, color="tab:red"); ax[1].plot(*ellipse(C), color="black")
+ax[1].set_title(f"y = A x  (dt = {dt})")
+L = 12                            # 축 범위 고정: dt 를 바꿔도 같은 눈금에서 비교
+for a in ax:
+    a.set_xlim(-L, L); a.set_ylim(-L, L)
+    a.set_aspect("equal"); a.grid(alpha=0.3)
+plt.tight_layout(); plt.show()
+```
+
+[※ 원래 없던 공분산이 생기는 과정이 3강 공분산 예측 $\mathbf{F}\mathbf{P}\mathbf{F}^\mathsf{T}$ 에서 그대로 일어남]{.bullet-note}
+
+### 가우시안과 선형·비선형 변환
+
+- 코드: 가우시안 표본 $x \sim \mathcal{N}(\mu, \sigma^2)$ 를 선형 함수 $y = 2x + 1$ (왼쪽) 과 비선형 함수 $y = x^2$ (오른쪽) 에 통과시킴
+- 출력
+  - 그림: $y$ 의 히스토그램(파랑)과, $y$ 의 기댓값·분산만으로 그린 가우시안(검은 곡선)
+- 확인할 것
+  - 선형 (왼쪽): 히스토그램과 검은 곡선이 겹치는지
+  - 비선형 (오른쪽): 히스토그램이 어떤 모양이고 검은 곡선과 얼마나 다른지
+
+```{pyodide}
+import numpy as np
+import matplotlib.pyplot as plt
+
+# 설정
+mu, sigma = 1.0, 1.0     # x 의 기댓값, 표준편차
+
+# 가우시안 분포에서 x 표본 50000개를 뽑음
+x = np.random.default_rng(2).normal(mu, sigma, 50000)
+
+# 기댓값 m, 분산 v 인 가우시안의 확률밀도
+def gauss(t, m, v):
+    return np.exp(-(t - m)**2 / (2*v)) / np.sqrt(2*np.pi*v)
+
+# 왼쪽: 선형 변환 y = 2x + 1, 오른쪽: 비선형 변환 y = x^2
+fig, ax = plt.subplots(1, 2, figsize=(8, 3.2))
+for a, y, name in [(ax[0], 2*x + 1, "linear: y = 2x + 1"), (ax[1], x**2, "nonlinear: y = x^2")]:
+    # y 의 히스토그램 (실제 분포)
+    a.hist(y, bins=120, density=True, color="tab:blue", alpha=0.5)
+    # y 의 기댓값·분산만으로 그린 가우시안 (검은 곡선)
+    t = np.linspace(y.min(), y.max(), 400)
+    a.plot(t, gauss(t, y.mean(), y.var()), color="black")
+    a.set_title(name); a.grid(alpha=0.3)
+plt.tight_layout(); plt.show()
+```

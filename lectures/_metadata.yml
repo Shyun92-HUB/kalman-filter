@@ -2,3 +2,9 @@
 number-sections: true   # 절 번호 자동 부여
 number-depth: 3         # ## 는 1, ### 는 1.1 (#### 이하는 쓰지 않음)
 toc-depth: 3
+
+# 최종 갱신일: 파일을 마지막으로 수정한 날짜를 자동으로 표시
+date-modified: last-modified
+language:
+  title-block-published: "공개일"
+  title-block-modified: "최종 갱신일"
