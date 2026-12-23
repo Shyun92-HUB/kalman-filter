@@ -95,3 +95,14 @@ h1 mjx-container, h2 mjx-container, h3 mjx-container {
 
 /* 번호 목록(1. 2.) 시작 위치에 맞춘 메모 */
 .ol-note{display:block;margin-left:1em}
+
+/* 제목 아래 공개일·최종 갱신일 사이 간격 줄이기 */
+#title-block-header.quarto-title-block.default .quarto-title-meta {
+  grid-template-columns: repeat(2, max-content);
+  grid-column-gap: 4rem;
+}
+
+/* "Python 코드로 직접 실행해보기" 절: 앞 코드 칸과 다음 소절 제목 사이 간격 */
+section.run-code section.level3 {
+  margin-top: 3rem;
+}
