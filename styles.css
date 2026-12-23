@@ -106,3 +106,14 @@ h1 mjx-container, h2 mjx-container, h3 mjx-container {
 section.run-code section.level3 {
   margin-top: 3rem;
 }
+
+/* Lecture Notes 목록: 날짜를 한 줄로 */
+.quarto-listing-table .listing-date-modified,
+.quarto-listing-table .listing-date {
+  white-space: nowrap;
+}
+
+/* 새 절(##)이 시작할 때 앞 절과의 간격 */
+main section.level2 {
+  margin-top: 4.5rem;
+}
