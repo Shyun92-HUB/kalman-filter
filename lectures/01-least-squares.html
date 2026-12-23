@@ -430,7 +430,7 @@ window.Quarto = {
     <div>
     <div class="quarto-title-meta-heading">최종 갱신일</div>
     <div class="quarto-title-meta-contents">
-      <p class="date-modified">2026년 12월 22일</p>
+      <p class="date-modified">2026년 12월 23일</p>
     </div>
   </div>
     
@@ -501,58 +501,139 @@ window.Quarto = {
 \mathbf{z} = \mathbf{H}\mathbf{x} + \mathbf{v}
 \tag{1}\]</span></span></p>
 <ul>
-<li><span class="math inline">\(\mathbf{x}\)</span> (<span class="math inline">\(n \times 1\)</span>): 추정하려는 미지수 (칼만 필터에서는 <strong>상태</strong>라고 부름)</li>
 <li><span class="math inline">\(\mathbf{z}\)</span> (<span class="math inline">\(m \times 1\)</span>): 측정값 <span class="math inline">\(m\)</span> 개</li>
-<li><span class="math inline">\(\mathbf{H}\)</span> (<span class="math inline">\(m \times n\)</span>): 미지수가 측정값에 어떻게 나타나는지를 정하는 행렬 (측정 행렬)</li>
-<li><span class="math inline">\(\mathbf{v}\)</span> (<span class="math inline">\(m \times 1\)</span>): 측정 잡음 → 기댓값 0으로 가정</li>
-<li>측정 잡음의 공분산 행렬: <span class="math inline">\(\mathbf{R} = E[\mathbf{v}\mathbf{v}^\mathsf{T}]\)</span> (0강 공분산 행렬의 정의를 측정 잡음에 적용)
+<li><span class="math inline">\(\mathbf{H}\)</span> (<span class="math inline">\(m \times n\)</span>): 측정과 미지수의 관계를 나타내는 행렬 (측정 행렬, 관측 행렬이라고도 하며 측지에서는 설계 행렬이라고도 함)</li>
+<li><span class="math inline">\(\mathbf{x}\)</span> (<span class="math inline">\(n \times 1\)</span>): 추정하려는 미지수 (칼만 필터에서는 <strong>상태</strong>라고 부름)</li>
+<li><span class="math inline">\(\mathbf{v}\)</span> (<span class="math inline">\(m \times 1\)</span>): 측정 잡음 (※ 기댓값 0으로 가정)</li>
+<li>측정 잡음의 공분산 행렬: <span class="math inline">\(\mathbf{R} = E[\mathbf{v}\mathbf{v}^\mathsf{T}]\)</span> → 측정 잡음 제곱(벡터이므로 <span class="math inline">\(\mathbf{v}\mathbf{v}^\mathsf{T}\)</span>)의 기댓값 (※ 0강 공분산 행렬 참고)
 <ul>
-<li>대각: 각 측정의 잡음 분산 → 작을수록 정밀한 측정</li>
-<li>비대각: 두 측정의 잡음 사이의 공분산 → 측정 잡음이 서로 독립이면 0</li>
+<li>대각: 각 측정 잡음의 분산 → 작을수록 정밀한 측정</li>
+<li>비대각: 두 측정 잡음 사이의 공분산 → 측정 잡음이 서로 독립이면 0</li>
 </ul></li>
-<li>예: 같은 양 <span class="math inline">\(x\)</span> 를 두 번 직접 측정</li>
+<li>예 1) 같은 양 <span class="math inline">\(x\)</span> 를 두 번 직접 측정 (<a href="#eq-meas-model" class="quarto-xref">Eq.&nbsp;1</a> 의 각 항과 대응)</li>
 </ul>
 <p><span class="math display">\[
-\begin{bmatrix} z_1 \\ z_2 \end{bmatrix}
-= \begin{bmatrix} 1 \\ 1 \end{bmatrix} x
-+ \begin{bmatrix} v_1 \\ v_2 \end{bmatrix},
+\underbrace{\begin{bmatrix} z_1 \\ z_2 \end{bmatrix}}_{\mathbf{z}}
+= \underbrace{\begin{bmatrix} 1 \\ 1 \end{bmatrix}}_{\mathbf{H}}
+\underbrace{x}_{\mathbf{x}}
++ \underbrace{\begin{bmatrix} v_1 \\ v_2 \end{bmatrix}}_{\mathbf{v}},
 \qquad
 \mathbf{R} = \begin{bmatrix} \sigma_1^2 &amp; 0 \\ 0 &amp; \sigma_2^2 \end{bmatrix}
 \]</span></p>
 <ul>
-<li>예: 시간 <span class="math inline">\(t_i\)</span> 마다 측정한 값에 직선 <span class="math inline">\(z_i = a + b\,t_i\)</span> 맞추기 → 미지수 <span class="math inline">\(\mathbf{x} = [a \;\; b]^\mathsf{T}\)</span>, <span class="math inline">\(\mathbf{H}\)</span> 의 <span class="math inline">\(i\)</span> 번째 행 <span class="math inline">\(= [1 \;\; t_i]\)</span></li>
+<li>예 2) 시각 <span class="math inline">\(t_1, t_2, \dots, t_m\)</span> 에 측정한 값에 직선 <span class="math inline">\(z_i = a + b\,t_i\)</span> 맞추기 (미지수: 절편 <span class="math inline">\(a\)</span>, 기울기 <span class="math inline">\(b\)</span>)</li>
 </ul>
-<p><span class="bullet-note">※ GNSS 의사거리처럼 측정값과 미지수의 관계가 비선형이면, 선형화로 이 형태를 만들어 사용 (9강)</span></p>
+<p><span class="math display">\[
+\underbrace{\begin{bmatrix} z_1 \\ z_2 \\ \vdots \\ z_m \end{bmatrix}}_{\mathbf{z}}
+= \underbrace{\begin{bmatrix} 1 &amp; t_1 \\ 1 &amp; t_2 \\ \vdots &amp; \vdots \\ 1 &amp; t_m \end{bmatrix}}_{\mathbf{H}}
+\underbrace{\begin{bmatrix} a \\ b \end{bmatrix}}_{\mathbf{x}}
++ \underbrace{\begin{bmatrix} v_1 \\ v_2 \\ \vdots \\ v_m \end{bmatrix}}_{\mathbf{v}}
+\]</span></p>
 </section>
 <section id="최소제곱법-least-squares-ls" class="level2" data-number="2">
 <h2 data-number="2" class="anchored" data-anchor-id="최소제곱법-least-squares-ls"><span class="header-section-number">2</span> 최소제곱법 (least squares, LS)</h2>
 <ul>
-<li>측정 개수가 미지수 개수보다 많으면 (<span class="math inline">\(m &gt; n\)</span>), 잡음 때문에 모든 측정을 정확히 만족하는 <span class="math inline">\(\mathbf{x}\)</span> 가 없음</li>
-<li><strong>잔차</strong> (residual): 측정값과 추정값으로 계산한 값의 차이, <span class="math inline">\(\mathbf{z} - \mathbf{H}\hat{\mathbf{x}}\)</span></li>
-<li>최소제곱 추정값: 잔차의 제곱합 <span class="math inline">\(J\)</span> 를 최소로 하는 <span class="math inline">\(\hat{\mathbf{x}}\)</span> (<a href="#eq-ls" class="quarto-xref">Eq.&nbsp;2</a>)</li>
+<li>측정 개수가 미지수 개수보다 많으면 (<span class="math inline">\(m &gt; n\)</span>), 잡음 때문에 모든 측정을 정확히 만족하는 <span class="math inline">\(\mathbf{x}\)</span> 가 없음 → 측정들을 가장 잘 설명하는 값(추정값 <span class="math inline">\(\hat{\mathbf{x}}\)</span>)을 정해야 함
+<ul>
+<li><a href="#fig-ls-residual" class="quarto-xref">그림&nbsp;1</a> 에서 파란 점은 측정값, 빨간 직선은 측정들을 가장 잘 설명하도록 추정한 결과</li>
+</ul></li>
+<li><strong>잔차</strong> (residual): 측정값(<span class="math inline">\(\mathbf{z}\)</span>)과 추정값(<span class="math inline">\(\hat{\mathbf{x}}\)</span>)으로 계산한 값의 차이, <span class="math inline">\(\mathbf{z} - \mathbf{H}\hat{\mathbf{x}}\)</span>
+<ul>
+<li><a href="#fig-ls-residual" class="quarto-xref">그림&nbsp;1</a> 의 회색 세로선: 각 측정값(파란 점)과 추정한 직선(빨간 선) 사이의 차이</li>
+</ul></li>
+<li>최소제곱법: 최적의 추정값을 정하는 방법 중 하나
+<ul>
+<li>잔차의 제곱합 <span class="math inline">\(J\)</span> 가 가장 작아지는 <span class="math inline">\(\hat{\mathbf{x}}\)</span> 를 추정값으로 정함 (<a href="#eq-ls" class="quarto-xref">Eq.&nbsp;2</a>)</li>
+</ul></li>
 </ul>
 <p><span id="eq-ls"><span class="math display">\[
 J(\hat{\mathbf{x}}) = (\mathbf{z} - \mathbf{H}\hat{\mathbf{x}})^\mathsf{T}(\mathbf{z} - \mathbf{H}\hat{\mathbf{x}}),
 \qquad
 \hat{\mathbf{x}} = (\mathbf{H}^\mathsf{T}\mathbf{H})^{-1}\mathbf{H}^\mathsf{T}\mathbf{z}
 \tag{2}\]</span></span></p>
-<ul>
-<li>같은 양을 <span class="math inline">\(m\)</span> 번 직접 측정한 경우 (<span class="math inline">\(\mathbf{H} = [1 \; \cdots \; 1]^\mathsf{T}\)</span>): <span class="math inline">\(\hat{x} = \frac{1}{m}\sum z_i\)</span> → 최소제곱 추정값은 측정값의 평균</li>
-</ul>
 <div id="cell-fig-ls-residual" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display">
 <div id="fig-ls-residual" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-ls-residual-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="01-least-squares_files/figure-html/fig-ls-residual-output-1.png" width="519" height="316" class="figure-img">
+<img src="01-least-squares_files/figure-html/fig-ls-residual-output-1.png" width="903" height="297" class="figure-img">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ls-residual-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-그림&nbsp;1: 직선 맞춤의 최소제곱 해. 회색 세로선: 각 측정의 잔차. 최소제곱은 이 잔차들의 제곱합이 가장 작은 직선을 고름
+그림&nbsp;1: 같은 측정값(파란 점)에 대한 직선 세 개. 회색 세로선: 각 측정의 잔차, J: 잔차 제곱합. 최소제곱 직선(왼쪽, 빨강)의 J가 가장 작음
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
+<ul>
+<li><p>숫자 예: <a href="#fig-ls-residual" class="quarto-xref">그림&nbsp;1</a> 의 측정값 10개로 최소제곱 직선 계산</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(t_i\)</span></th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+<th>9</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(z_i\)</span></td>
+<td>4.04</td>
+<td>0.24</td>
+<td>4.02</td>
+<td>3.83</td>
+<td>4.75</td>
+<td>5.78</td>
+<td>4.78</td>
+<td>7.37</td>
+<td>7.53</td>
+<td>12.52</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><p>측정 모델: 직선 <span class="math inline">\(z_i = a + b\,t_i\)</span> 에 측정값 10개를 넣어 행렬로 씀</p>
+<p><span class="math display">\[
+\underbrace{\begin{bmatrix} 4.04 \\ 0.24 \\ 4.02 \\ \vdots \\ 12.52 \end{bmatrix}}_{\mathbf{z}}
+= \underbrace{\begin{bmatrix} 1 &amp; 0 \\ 1 &amp; 1 \\ 1 &amp; 2 \\ \vdots &amp; \vdots \\ 1 &amp; 9 \end{bmatrix}}_{\mathbf{H}}
+\underbrace{\begin{bmatrix} a \\ b \end{bmatrix}}_{\mathbf{x}}
++ \underbrace{\begin{bmatrix} v_1 \\ v_2 \\ v_3 \\ \vdots \\ v_{10} \end{bmatrix}}_{\mathbf{v}}
+\]</span></p></li>
+<li><p><a href="#eq-ls" class="quarto-xref">Eq.&nbsp;2</a> 에 들어가는 두 값</p>
+<p><span class="math display">\[
+\mathbf{H}^\mathsf{T}\mathbf{H} = \begin{bmatrix} m &amp; \sum t_i \\ \sum t_i &amp; \sum t_i^2 \end{bmatrix} = \begin{bmatrix} 10 &amp; 45 \\ 45 &amp; 285 \end{bmatrix},
+\qquad
+\mathbf{H}^\mathsf{T}\mathbf{z} = \begin{bmatrix} \sum z_i \\ \sum t_i z_i \end{bmatrix} = \begin{bmatrix} 54.86 \\ 320.86 \end{bmatrix}
+\]</span></p></li>
+<li><p>추정값</p>
+<p><span class="math display">\[
+\hat{\mathbf{x}} = (\mathbf{H}^\mathsf{T}\mathbf{H})^{-1}\mathbf{H}^\mathsf{T}\mathbf{z} = \begin{bmatrix} \hat{a} \\ \hat{b} \end{bmatrix} = \begin{bmatrix} 1.45 \\ 0.90 \end{bmatrix}
+\]</span></p></li>
+<li><p>→ 절편 1.45, 기울기 0.90 인 직선 (<a href="#fig-ls-residual" class="quarto-xref">그림&nbsp;1</a> 왼쪽의 빨간 직선)</p></li>
+<li><p>잔차 제곱합: <span class="math inline">\(J = \sum (z_i - \hat{a} - \hat{b}\,t_i)^2 = 26.5\)</span> → 이 측정값들로 그을 수 있는 모든 직선 중 가장 작은 값 (직선 A, B 는 비교를 위한 예)</p></li>
+</ul></li>
+</ul>
 <div class="note-box">
 <details>
 <summary>
@@ -574,12 +655,45 @@ J &amp;= \mathbf{z}^\mathsf{T}\mathbf{z} - 2\hat{\mathbf{x}}^\mathsf{T}\mathbf{H
 <p>※ <span class="math inline">\(\mathbf{H}\)</span> 는 정사각 행렬이 아니라 역행렬이 없음 → <span class="math inline">\(\mathbf{H}^\mathsf{T}\mathbf{H}\)</span> (<span class="math inline">\(n \times n\)</span>) 의 역행렬을 사용</p>
 </details>
 </div>
+<div class="note-box">
+<details>
+<summary>
+<b>[참고] 같은 양을 여러 번 측정할 때, 최소제곱 추정값 = 평균</b>
+</summary>
+<ul>
+<li>같은 양 <span class="math inline">\(x\)</span> 를 <span class="math inline">\(m\)</span> 번 직접 측정한 경우</li>
+</ul>
+<p><span class="math display">\[
+\mathbf{z} = \begin{bmatrix} z_1 \\ z_2 \\ \vdots \\ z_m \end{bmatrix},
+\qquad
+\mathbf{H} = \begin{bmatrix} 1 \\ 1 \\ \vdots \\ 1 \end{bmatrix}
+\]</span></p>
+<ul>
+<li><a href="#eq-ls" class="quarto-xref">Eq.&nbsp;2</a> 에 들어가는 두 값</li>
+</ul>
+<p><span class="math display">\[
+\mathbf{H}^\mathsf{T}\mathbf{H} = 1 + 1 + \cdots + 1 = m,
+\qquad
+\mathbf{H}^\mathsf{T}\mathbf{z} = z_1 + z_2 + \cdots + z_m
+\]</span></p>
+<ul>
+<li>따라서</li>
+</ul>
+<p><span class="math display">\[
+\hat{x} = (\mathbf{H}^\mathsf{T}\mathbf{H})^{-1}\mathbf{H}^\mathsf{T}\mathbf{z} = \frac{1}{m}\sum_{i=1}^{m} z_i
+\]</span></p>
+<p>→ 최소제곱 추정값 = 측정값의 평균</p>
+</details>
+</div>
 </section>
 <section id="가중최소제곱법-weighted-least-squares-wls" class="level2" data-number="3">
 <h2 data-number="3" class="anchored" data-anchor-id="가중최소제곱법-weighted-least-squares-wls"><span class="header-section-number">3</span> 가중최소제곱법 (weighted least squares, WLS)</h2>
 <ul>
-<li>최소제곱법은 모든 측정을 같은 비중으로 다룸 → 정밀한 측정과 부정확한 측정이 섞여 있으면 손해</li>
-<li>가중최소제곱: 잔차의 제곱에 가중치 <span class="math inline">\(\mathbf{W}\)</span> 를 곱해 더한 값을 최소로 하는 추정값 (<a href="#eq-wls" class="quarto-xref">Eq.&nbsp;3</a>)</li>
+<li>최소제곱법은 모든 측정을 같은 비중(가중치)으로 다룸 → 정밀한 측정과 부정확한 측정이 섞여 있으면 손해</li>
+<li>가중최소제곱: 측정마다 가중치 <span class="math inline">\(\mathbf{W}\)</span> 를 고려하는 최소제곱
+<ul>
+<li>잔차의 제곱에 가중치를 곱해 더한 값이 가장 작아지는 <span class="math inline">\(\hat{\mathbf{x}}\)</span> 를 추정값으로 정함 (<a href="#eq-wls" class="quarto-xref">Eq.&nbsp;3</a>)</li>
+</ul></li>
 </ul>
 <p><span id="eq-wls"><span class="math display">\[
 J(\hat{\mathbf{x}}) = (\mathbf{z} - \mathbf{H}\hat{\mathbf{x}})^\mathsf{T}\mathbf{W}(\mathbf{z} - \mathbf{H}\hat{\mathbf{x}}),
@@ -587,22 +701,37 @@ J(\hat{\mathbf{x}}) = (\mathbf{z} - \mathbf{H}\hat{\mathbf{x}})^\mathsf{T}\mathb
 \hat{\mathbf{x}} = (\mathbf{H}^\mathsf{T}\mathbf{W}\mathbf{H})^{-1}\mathbf{H}^\mathsf{T}\mathbf{W}\mathbf{z}
 \tag{3}\]</span></span></p>
 <ul>
-<li>가중치는 측정 잡음 공분산의 역행렬로 정함: <span class="math inline">\(\mathbf{W} = \mathbf{R}^{-1}\)</span>
+<li><p>가중치는 측정 잡음 공분산의 역행렬로 정함: <span class="math inline">\(\mathbf{W} = \mathbf{R}^{-1}\)</span></p>
 <ul>
-<li>분산이 작은(정밀한) 측정일수록 큰 가중치</li>
-<li>이렇게 정하면 추정값의 오차가 가장 작아짐 (다음 절의 추정 오차 공분산 기준)</li>
+<li>분산이 작은(정밀한) 측정일수록 큰 가중치 → 그 측정을 추정값에 더 많이 반영</li>
 </ul></li>
-<li>예: 같은 양을 두 번 직접 측정 (측정 잡음은 서로 독립) → 분산의 역수로 가중한 평균</li>
-</ul>
-<p><span class="math display">\[
-\hat{x} = \frac{z_1/\sigma_1^2 + z_2/\sigma_2^2}{1/\sigma_1^2 + 1/\sigma_2^2}
-\]</span></p>
+<li><p>가중최소제곱 예시) 같은 양 <span class="math inline">\(x\)</span> 를 두 번 직접 측정 (두 측정 잡음은 서로 독립)</p>
 <ul>
-<li>아래에서 두 측정의 분산을 바꿔 보며 추정값 <span class="math inline">\(\hat{x}\)</span> 의 위치 확인 (<span class="math inline">\(z_1 = 10\)</span>, <span class="math inline">\(z_2 = 13\)</span>)</li>
+<li><p>측정 모델과 가중치</p>
+<p><span class="math display">\[
+\mathbf{z} = \begin{bmatrix} z_1 \\ z_2 \end{bmatrix},
+\quad
+\mathbf{H} = \begin{bmatrix} 1 \\ 1 \end{bmatrix},
+\quad
+\mathbf{W} = \mathbf{R}^{-1} = \begin{bmatrix} 1/\sigma_1^2 &amp; 0 \\ 0 &amp; 1/\sigma_2^2 \end{bmatrix}
+\]</span></p></li>
+<li><p><a href="#eq-wls" class="quarto-xref">Eq.&nbsp;3</a> 에 들어가는 두 값</p>
+<p><span class="math display">\[
+\mathbf{H}^\mathsf{T}\mathbf{W}\mathbf{H} = \frac{1}{\sigma_1^2} + \frac{1}{\sigma_2^2},
+\qquad
+\mathbf{H}^\mathsf{T}\mathbf{W}\mathbf{z} = \frac{z_1}{\sigma_1^2} + \frac{z_2}{\sigma_2^2}
+\]</span></p></li>
+<li><p>추정값: 각 측정값에 분산의 역수를 가중치로 곱해 평균한 값 (<strong>가중 평균</strong>)</p>
+<p><span class="math display">\[
+\hat{x} = (\mathbf{H}^\mathsf{T}\mathbf{W}\mathbf{H})^{-1}\mathbf{H}^\mathsf{T}\mathbf{W}\mathbf{z} = \frac{z_1/\sigma_1^2 + z_2/\sigma_2^2}{1/\sigma_1^2 + 1/\sigma_2^2}
+\]</span></p></li>
+</ul>
+<p><span class="sub-note">※ 두 분산이 같으면(가중치 동일), 일반 평균 → 최소제곱 결과와 같음</span></p></li>
+<li><p>아래에서 위 예시의 두 측정 분산을 바꿔 보며 추정값 <span class="math inline">\(\hat{x}\)</span> 의 위치 확인 (<span class="math inline">\(z_1 = 10\)</span>, <span class="math inline">\(z_2 = 13\)</span>)</p></li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb1" data-startfrom="159" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 158;"><span id="cb1-159"><a href="#cb1-159" aria-hidden="true" tabindex="-1"></a>viewof s1 <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="fl">0.25</span><span class="op">,</span> <span class="dv">9</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="dv">4</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="fl">0.25</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"측정 1의 분산 σ₁²"</span>})</span>
-<span id="cb1-160"><a href="#cb1-160" aria-hidden="true" tabindex="-1"></a>viewof s2 <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="fl">0.25</span><span class="op">,</span> <span class="dv">9</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="dv">1</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="fl">0.25</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"측정 2의 분산 σ₂²"</span>})</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb1" data-startfrom="258" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 257;"><span id="cb1-258"><a href="#cb1-258" aria-hidden="true" tabindex="-1"></a>viewof s1 <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="fl">0.25</span><span class="op">,</span> <span class="dv">9</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="dv">4</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="fl">0.25</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"측정 1의 분산 σ₁²"</span>})</span>
+<span id="cb1-259"><a href="#cb1-259" aria-hidden="true" tabindex="-1"></a>viewof s2 <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="fl">0.25</span><span class="op">,</span> <span class="dv">9</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="dv">1</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="fl">0.25</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"측정 2의 분산 σ₂²"</span>})</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div>
 <div id="ojs-cell-1-1" data-nodetype="declaration">
@@ -619,13 +748,14 @@ J(\hat{\mathbf{x}}) = (\mathbf{z} - \mathbf{H}\hat{\mathbf{x}})^\mathsf{T}\mathb
 </div>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb2" data-startfrom="165" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 164;"><span id="cb2-165"><a href="#cb2-165" aria-hidden="true" tabindex="-1"></a>z1 <span class="op">=</span> <span class="dv">10</span></span>
-<span id="cb2-166"><a href="#cb2-166" aria-hidden="true" tabindex="-1"></a>z2 <span class="op">=</span> <span class="dv">13</span></span>
-<span id="cb2-167"><a href="#cb2-167" aria-hidden="true" tabindex="-1"></a>Pw <span class="op">=</span> <span class="dv">1</span> <span class="op">/</span> (<span class="dv">1</span> <span class="op">/</span> s1 <span class="op">+</span> <span class="dv">1</span> <span class="op">/</span> s2)</span>
-<span id="cb2-168"><a href="#cb2-168" aria-hidden="true" tabindex="-1"></a>xw <span class="op">=</span> Pw <span class="op">*</span> (z1 <span class="op">/</span> s1 <span class="op">+</span> z2 <span class="op">/</span> s2)</span>
-<span id="cb2-169"><a href="#cb2-169" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-170"><a href="#cb2-170" aria-hidden="true" tabindex="-1"></a><span class="fu">html</span><span class="vs">`&lt;p&gt;추정값 x̂ = &lt;b&gt;</span><span class="sc">${</span>xw<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">2</span>)<span class="sc">}</span><span class="vs">&lt;/b&gt;, &amp;nbsp; 추정 오차 분산 P = &lt;b&gt;</span><span class="sc">${</span>Pw<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">2</span>)<span class="sc">}</span><span class="vs">&lt;/b&gt;</span></span>
-<span id="cb2-171"><a href="#cb2-171" aria-hidden="true" tabindex="-1"></a><span class="vs">&amp;nbsp; (σ₁² = </span><span class="sc">${</span>s1<span class="sc">}</span><span class="vs">, σ₂² = </span><span class="sc">${</span>s2<span class="sc">}</span><span class="vs">)&lt;/p&gt;`</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb2" data-startfrom="264" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 263;"><span id="cb2-264"><a href="#cb2-264" aria-hidden="true" tabindex="-1"></a>z1 <span class="op">=</span> <span class="dv">10</span></span>
+<span id="cb2-265"><a href="#cb2-265" aria-hidden="true" tabindex="-1"></a>z2 <span class="op">=</span> <span class="dv">13</span></span>
+<span id="cb2-266"><a href="#cb2-266" aria-hidden="true" tabindex="-1"></a>Pw <span class="op">=</span> <span class="dv">1</span> <span class="op">/</span> (<span class="dv">1</span> <span class="op">/</span> s1 <span class="op">+</span> <span class="dv">1</span> <span class="op">/</span> s2)</span>
+<span id="cb2-267"><a href="#cb2-267" aria-hidden="true" tabindex="-1"></a>xw <span class="op">=</span> Pw <span class="op">*</span> (z1 <span class="op">/</span> s1 <span class="op">+</span> z2 <span class="op">/</span> s2)</span>
+<span id="cb2-268"><a href="#cb2-268" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-269"><a href="#cb2-269" aria-hidden="true" tabindex="-1"></a><span class="fu">html</span><span class="vs">`&lt;p style="margin-bottom: 0"&gt;추정값 x̂ = &lt;b&gt;</span><span class="sc">${</span>xw<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">2</span>)<span class="sc">}</span><span class="vs">&lt;/b&gt;, &amp;nbsp; 추정 오차 분산 P = &lt;b&gt;</span><span class="sc">${</span>Pw<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">2</span>)<span class="sc">}</span><span class="vs">&lt;/b&gt;</span></span>
+<span id="cb2-270"><a href="#cb2-270" aria-hidden="true" tabindex="-1"></a><span class="vs">&amp;nbsp; (σ₁² = </span><span class="sc">${</span>s1<span class="sc">}</span><span class="vs">, σ₂² = </span><span class="sc">${</span>s2<span class="sc">}</span><span class="vs">)&lt;/p&gt;</span></span>
+<span id="cb2-271"><a href="#cb2-271" aria-hidden="true" tabindex="-1"></a><span class="vs">&lt;p style="margin-left: 1.1em"&gt;※ 추정 오차 분산(P)은 다음 절에서 다룸&lt;/p&gt;`</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div>
 <div id="ojs-cell-2-1" data-nodetype="declaration">
@@ -663,22 +793,22 @@ J(\hat{\mathbf{x}}) = (\mathbf{z} - \mathbf{H}\hat{\mathbf{x}})^\mathsf{T}\mathb
 </div>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb3" data-startfrom="175" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 174;"><span id="cb3-175"><a href="#cb3-175" aria-hidden="true" tabindex="-1"></a>Plot<span class="op">.</span><span class="fu">plot</span>({</span>
-<span id="cb3-176"><a href="#cb3-176" aria-hidden="true" tabindex="-1"></a>  <span class="dt">width</span><span class="op">:</span> <span class="dv">640</span><span class="op">,</span> <span class="dt">height</span><span class="op">:</span> <span class="dv">170</span><span class="op">,</span></span>
-<span id="cb3-177"><a href="#cb3-177" aria-hidden="true" tabindex="-1"></a>  <span class="dt">x</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"값"</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="dv">3</span><span class="op">,</span> <span class="dv">20</span>]<span class="op">,</span> <span class="dt">grid</span><span class="op">:</span> <span class="kw">true</span>}<span class="op">,</span></span>
-<span id="cb3-178"><a href="#cb3-178" aria-hidden="true" tabindex="-1"></a>  <span class="dt">y</span><span class="op">:</span> {<span class="dt">domain</span><span class="op">:</span> [<span class="st">"추정값 x̂"</span><span class="op">,</span> <span class="st">"측정 2"</span><span class="op">,</span> <span class="st">"측정 1"</span>]<span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="kw">null</span>}<span class="op">,</span></span>
-<span id="cb3-179"><a href="#cb3-179" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marginLeft</span><span class="op">:</span> <span class="dv">70</span><span class="op">,</span></span>
-<span id="cb3-180"><a href="#cb3-180" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marks</span><span class="op">:</span> [</span>
-<span id="cb3-181"><a href="#cb3-181" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">ruleY</span>(</span>
-<span id="cb3-182"><a href="#cb3-182" aria-hidden="true" tabindex="-1"></a>      [{<span class="dt">y</span><span class="op">:</span> <span class="st">"측정 1"</span><span class="op">,</span> <span class="dt">a</span><span class="op">:</span> z1 <span class="op">-</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">sqrt</span>(s1)<span class="op">,</span> <span class="dt">b</span><span class="op">:</span> z1 <span class="op">+</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">sqrt</span>(s1)}<span class="op">,</span></span>
-<span id="cb3-183"><a href="#cb3-183" aria-hidden="true" tabindex="-1"></a>       {<span class="dt">y</span><span class="op">:</span> <span class="st">"측정 2"</span><span class="op">,</span> <span class="dt">a</span><span class="op">:</span> z2 <span class="op">-</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">sqrt</span>(s2)<span class="op">,</span> <span class="dt">b</span><span class="op">:</span> z2 <span class="op">+</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">sqrt</span>(s2)}<span class="op">,</span></span>
-<span id="cb3-184"><a href="#cb3-184" aria-hidden="true" tabindex="-1"></a>       {<span class="dt">y</span><span class="op">:</span> <span class="st">"추정값 x̂"</span><span class="op">,</span> <span class="dt">a</span><span class="op">:</span> xw <span class="op">-</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">sqrt</span>(Pw)<span class="op">,</span> <span class="dt">b</span><span class="op">:</span> xw <span class="op">+</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">sqrt</span>(Pw)}]<span class="op">,</span></span>
-<span id="cb3-185"><a href="#cb3-185" aria-hidden="true" tabindex="-1"></a>      {<span class="dt">y</span><span class="op">:</span> <span class="st">"y"</span><span class="op">,</span> <span class="dt">x1</span><span class="op">:</span> <span class="st">"a"</span><span class="op">,</span> <span class="dt">x2</span><span class="op">:</span> <span class="st">"b"</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">y</span> <span class="op">===</span> <span class="st">"추정값 x̂"</span> <span class="op">?</span> <span class="st">"orangered"</span> <span class="op">:</span> <span class="st">"steelblue"</span><span class="op">,</span> <span class="dt">strokeWidth</span><span class="op">:</span> <span class="dv">3</span>})<span class="op">,</span></span>
-<span id="cb3-186"><a href="#cb3-186" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">dot</span>(</span>
-<span id="cb3-187"><a href="#cb3-187" aria-hidden="true" tabindex="-1"></a>      [{<span class="dt">y</span><span class="op">:</span> <span class="st">"측정 1"</span><span class="op">,</span> <span class="dt">x</span><span class="op">:</span> z1}<span class="op">,</span> {<span class="dt">y</span><span class="op">:</span> <span class="st">"측정 2"</span><span class="op">,</span> <span class="dt">x</span><span class="op">:</span> z2}<span class="op">,</span> {<span class="dt">y</span><span class="op">:</span> <span class="st">"추정값 x̂"</span><span class="op">,</span> <span class="dt">x</span><span class="op">:</span> xw}]<span class="op">,</span></span>
-<span id="cb3-188"><a href="#cb3-188" aria-hidden="true" tabindex="-1"></a>      {<span class="dt">y</span><span class="op">:</span> <span class="st">"y"</span><span class="op">,</span> <span class="dt">x</span><span class="op">:</span> <span class="st">"x"</span><span class="op">,</span> <span class="dt">r</span><span class="op">:</span> <span class="dv">5</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">y</span> <span class="op">===</span> <span class="st">"추정값 x̂"</span> <span class="op">?</span> <span class="st">"orangered"</span> <span class="op">:</span> <span class="st">"steelblue"</span>})</span>
-<span id="cb3-189"><a href="#cb3-189" aria-hidden="true" tabindex="-1"></a>  ]</span>
-<span id="cb3-190"><a href="#cb3-190" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb3" data-startfrom="275" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 274;"><span id="cb3-275"><a href="#cb3-275" aria-hidden="true" tabindex="-1"></a>Plot<span class="op">.</span><span class="fu">plot</span>({</span>
+<span id="cb3-276"><a href="#cb3-276" aria-hidden="true" tabindex="-1"></a>  <span class="dt">width</span><span class="op">:</span> <span class="dv">640</span><span class="op">,</span> <span class="dt">height</span><span class="op">:</span> <span class="dv">170</span><span class="op">,</span></span>
+<span id="cb3-277"><a href="#cb3-277" aria-hidden="true" tabindex="-1"></a>  <span class="dt">x</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"값"</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="dv">3</span><span class="op">,</span> <span class="dv">20</span>]<span class="op">,</span> <span class="dt">grid</span><span class="op">:</span> <span class="kw">true</span>}<span class="op">,</span></span>
+<span id="cb3-278"><a href="#cb3-278" aria-hidden="true" tabindex="-1"></a>  <span class="dt">y</span><span class="op">:</span> {<span class="dt">domain</span><span class="op">:</span> [<span class="st">"추정값 x̂"</span><span class="op">,</span> <span class="st">"측정 2"</span><span class="op">,</span> <span class="st">"측정 1"</span>]<span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="kw">null</span>}<span class="op">,</span></span>
+<span id="cb3-279"><a href="#cb3-279" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marginLeft</span><span class="op">:</span> <span class="dv">70</span><span class="op">,</span></span>
+<span id="cb3-280"><a href="#cb3-280" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marks</span><span class="op">:</span> [</span>
+<span id="cb3-281"><a href="#cb3-281" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">ruleY</span>(</span>
+<span id="cb3-282"><a href="#cb3-282" aria-hidden="true" tabindex="-1"></a>      [{<span class="dt">y</span><span class="op">:</span> <span class="st">"측정 1"</span><span class="op">,</span> <span class="dt">a</span><span class="op">:</span> z1 <span class="op">-</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">sqrt</span>(s1)<span class="op">,</span> <span class="dt">b</span><span class="op">:</span> z1 <span class="op">+</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">sqrt</span>(s1)}<span class="op">,</span></span>
+<span id="cb3-283"><a href="#cb3-283" aria-hidden="true" tabindex="-1"></a>       {<span class="dt">y</span><span class="op">:</span> <span class="st">"측정 2"</span><span class="op">,</span> <span class="dt">a</span><span class="op">:</span> z2 <span class="op">-</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">sqrt</span>(s2)<span class="op">,</span> <span class="dt">b</span><span class="op">:</span> z2 <span class="op">+</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">sqrt</span>(s2)}<span class="op">,</span></span>
+<span id="cb3-284"><a href="#cb3-284" aria-hidden="true" tabindex="-1"></a>       {<span class="dt">y</span><span class="op">:</span> <span class="st">"추정값 x̂"</span><span class="op">,</span> <span class="dt">a</span><span class="op">:</span> xw <span class="op">-</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">sqrt</span>(Pw)<span class="op">,</span> <span class="dt">b</span><span class="op">:</span> xw <span class="op">+</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">sqrt</span>(Pw)}]<span class="op">,</span></span>
+<span id="cb3-285"><a href="#cb3-285" aria-hidden="true" tabindex="-1"></a>      {<span class="dt">y</span><span class="op">:</span> <span class="st">"y"</span><span class="op">,</span> <span class="dt">x1</span><span class="op">:</span> <span class="st">"a"</span><span class="op">,</span> <span class="dt">x2</span><span class="op">:</span> <span class="st">"b"</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">y</span> <span class="op">===</span> <span class="st">"추정값 x̂"</span> <span class="op">?</span> <span class="st">"orangered"</span> <span class="op">:</span> <span class="st">"steelblue"</span><span class="op">,</span> <span class="dt">strokeWidth</span><span class="op">:</span> <span class="dv">3</span>})<span class="op">,</span></span>
+<span id="cb3-286"><a href="#cb3-286" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">dot</span>(</span>
+<span id="cb3-287"><a href="#cb3-287" aria-hidden="true" tabindex="-1"></a>      [{<span class="dt">y</span><span class="op">:</span> <span class="st">"측정 1"</span><span class="op">,</span> <span class="dt">x</span><span class="op">:</span> z1}<span class="op">,</span> {<span class="dt">y</span><span class="op">:</span> <span class="st">"측정 2"</span><span class="op">,</span> <span class="dt">x</span><span class="op">:</span> z2}<span class="op">,</span> {<span class="dt">y</span><span class="op">:</span> <span class="st">"추정값 x̂"</span><span class="op">,</span> <span class="dt">x</span><span class="op">:</span> xw}]<span class="op">,</span></span>
+<span id="cb3-288"><a href="#cb3-288" aria-hidden="true" tabindex="-1"></a>      {<span class="dt">y</span><span class="op">:</span> <span class="st">"y"</span><span class="op">,</span> <span class="dt">x</span><span class="op">:</span> <span class="st">"x"</span><span class="op">,</span> <span class="dt">r</span><span class="op">:</span> <span class="dv">5</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">y</span> <span class="op">===</span> <span class="st">"추정값 x̂"</span> <span class="op">?</span> <span class="st">"orangered"</span> <span class="op">:</span> <span class="st">"steelblue"</span>})</span>
+<span id="cb3-289"><a href="#cb3-289" aria-hidden="true" tabindex="-1"></a>  ]</span>
+<span id="cb3-290"><a href="#cb3-290" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div id="ojs-cell-3" data-nodetype="expression">
 
@@ -828,7 +958,7 @@ J(\hat{\mathbf{x}}) = (\mathbf{z} - \mathbf{H}\hat{\mathbf{x}})^\mathsf{T}\mathb
 <li>아래에서 측정 대상의 속도를 바꿔 보며 확인 (측정 잡음 분산 4, 매 시점 직접 측정)</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb4" data-startfrom="331" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 330;"><span id="cb4-331"><a href="#cb4-331" aria-hidden="true" tabindex="-1"></a>viewof vel <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">0</span><span class="op">,</span> <span class="fl">0.3</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="fl">0.1</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="fl">0.01</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"대상의 속도 (시점당 변화량)"</span>})</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb4" data-startfrom="431" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 430;"><span id="cb4-431"><a href="#cb4-431" aria-hidden="true" tabindex="-1"></a>viewof vel <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">0</span><span class="op">,</span> <span class="fl">0.3</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="fl">0.1</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="fl">0.01</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"대상의 속도 (시점당 변화량)"</span>})</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div id="ojs-cell-4" data-nodetype="declaration">
 
@@ -836,31 +966,31 @@ J(\hat{\mathbf{x}}) = (\mathbf{z} - \mathbf{H}\hat{\mathbf{x}})^\mathsf{T}\mathb
 </div>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb5" data-startfrom="337" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 336;"><span id="cb5-337"><a href="#cb5-337" aria-hidden="true" tabindex="-1"></a>rlsData <span class="op">=</span> {</span>
-<span id="cb5-338"><a href="#cb5-338" aria-hidden="true" tabindex="-1"></a>  <span class="kw">let</span> seed <span class="op">=</span> <span class="dv">42</span><span class="op">;</span></span>
-<span id="cb5-339"><a href="#cb5-339" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> rand <span class="op">=</span> () <span class="kw">=&gt;</span> (seed <span class="op">=</span> (seed <span class="op">*</span> <span class="dv">16807</span>) <span class="op">%</span> <span class="dv">2147483647</span>) <span class="op">/</span> <span class="dv">2147483647</span><span class="op">;</span></span>
-<span id="cb5-340"><a href="#cb5-340" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (<span class="kw">let</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">10</span><span class="op">;</span> i<span class="op">++</span>) <span class="fu">rand</span>()<span class="op">;</span>  <span class="co">// 처음 몇 개는 치우친 값이 나와서 버림</span></span>
-<span id="cb5-341"><a href="#cb5-341" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> N <span class="op">=</span> <span class="dv">100</span><span class="op">,</span> R <span class="op">=</span> <span class="dv">4</span><span class="op">;</span></span>
-<span id="cb5-342"><a href="#cb5-342" aria-hidden="true" tabindex="-1"></a>  <span class="kw">let</span> xh <span class="op">=</span> <span class="dv">0</span><span class="op">,</span> P <span class="op">=</span> <span class="fl">1e6</span><span class="op">;</span></span>
-<span id="cb5-343"><a href="#cb5-343" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> out <span class="op">=</span> []<span class="op">;</span></span>
-<span id="cb5-344"><a href="#cb5-344" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (<span class="kw">let</span> k <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> k <span class="op">&lt;=</span> N<span class="op">;</span> k<span class="op">++</span>) {</span>
-<span id="cb5-345"><a href="#cb5-345" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> xt <span class="op">=</span> <span class="dv">10</span> <span class="op">+</span> vel <span class="op">*</span> k<span class="op">;</span></span>
-<span id="cb5-346"><a href="#cb5-346" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> z <span class="op">=</span> xt <span class="op">+</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">sqrt</span>(R) <span class="op">*</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">sqrt</span>(<span class="op">-</span><span class="dv">2</span> <span class="op">*</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">log</span>(<span class="fu">rand</span>())) <span class="op">*</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">cos</span>(<span class="dv">2</span> <span class="op">*</span> <span class="bu">Math</span><span class="op">.</span><span class="cn">PI</span> <span class="op">*</span> <span class="fu">rand</span>())<span class="op">;</span></span>
-<span id="cb5-347"><a href="#cb5-347" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> K <span class="op">=</span> P <span class="op">/</span> (P <span class="op">+</span> R)<span class="op">;</span></span>
-<span id="cb5-348"><a href="#cb5-348" aria-hidden="true" tabindex="-1"></a>    xh <span class="op">=</span> xh <span class="op">+</span> K <span class="op">*</span> (z <span class="op">-</span> xh)<span class="op">;</span></span>
-<span id="cb5-349"><a href="#cb5-349" aria-hidden="true" tabindex="-1"></a>    P <span class="op">=</span> (<span class="dv">1</span> <span class="op">-</span> K) <span class="op">*</span> P<span class="op">;</span></span>
-<span id="cb5-350"><a href="#cb5-350" aria-hidden="true" tabindex="-1"></a>    out<span class="op">.</span><span class="fu">push</span>({k<span class="op">,</span> xt<span class="op">,</span> z<span class="op">,</span> xh<span class="op">,</span> K})<span class="op">;</span></span>
-<span id="cb5-351"><a href="#cb5-351" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb5-352"><a href="#cb5-352" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> out<span class="op">;</span></span>
-<span id="cb5-353"><a href="#cb5-353" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb5-354"><a href="#cb5-354" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-355"><a href="#cb5-355" aria-hidden="true" tabindex="-1"></a><span class="fu">html</span><span class="vs">`&lt;p style="font-size: 0.9em; margin-bottom: 0"&gt;</span></span>
-<span id="cb5-356"><a href="#cb5-356" aria-hidden="true" tabindex="-1"></a><span class="vs">  &lt;svg width="28" height="10"&gt;&lt;line x1="0" y1="5" x2="28" y2="5" stroke="black" stroke-width="2"/&gt;&lt;/svg&gt; 참값</span></span>
-<span id="cb5-357"><a href="#cb5-357" aria-hidden="true" tabindex="-1"></a><span class="vs">  &amp;nbsp;&amp;nbsp;</span></span>
-<span id="cb5-358"><a href="#cb5-358" aria-hidden="true" tabindex="-1"></a><span class="vs">  &lt;svg width="12" height="10"&gt;&lt;circle cx="6" cy="5" r="3" fill="steelblue" fill-opacity="0.5"/&gt;&lt;/svg&gt; 측정값</span></span>
-<span id="cb5-359"><a href="#cb5-359" aria-hidden="true" tabindex="-1"></a><span class="vs">  &amp;nbsp;&amp;nbsp;</span></span>
-<span id="cb5-360"><a href="#cb5-360" aria-hidden="true" tabindex="-1"></a><span class="vs">  &lt;svg width="28" height="10"&gt;&lt;line x1="0" y1="5" x2="28" y2="5" stroke="orangered" stroke-width="2"/&gt;&lt;/svg&gt; 재귀 최소제곱 추정값</span></span>
-<span id="cb5-361"><a href="#cb5-361" aria-hidden="true" tabindex="-1"></a><span class="vs">&lt;/p&gt;`</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb5" data-startfrom="437" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 436;"><span id="cb5-437"><a href="#cb5-437" aria-hidden="true" tabindex="-1"></a>rlsData <span class="op">=</span> {</span>
+<span id="cb5-438"><a href="#cb5-438" aria-hidden="true" tabindex="-1"></a>  <span class="kw">let</span> seed <span class="op">=</span> <span class="dv">42</span><span class="op">;</span></span>
+<span id="cb5-439"><a href="#cb5-439" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> rand <span class="op">=</span> () <span class="kw">=&gt;</span> (seed <span class="op">=</span> (seed <span class="op">*</span> <span class="dv">16807</span>) <span class="op">%</span> <span class="dv">2147483647</span>) <span class="op">/</span> <span class="dv">2147483647</span><span class="op">;</span></span>
+<span id="cb5-440"><a href="#cb5-440" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (<span class="kw">let</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">10</span><span class="op">;</span> i<span class="op">++</span>) <span class="fu">rand</span>()<span class="op">;</span>  <span class="co">// 처음 몇 개는 치우친 값이 나와서 버림</span></span>
+<span id="cb5-441"><a href="#cb5-441" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> N <span class="op">=</span> <span class="dv">100</span><span class="op">,</span> R <span class="op">=</span> <span class="dv">4</span><span class="op">;</span></span>
+<span id="cb5-442"><a href="#cb5-442" aria-hidden="true" tabindex="-1"></a>  <span class="kw">let</span> xh <span class="op">=</span> <span class="dv">0</span><span class="op">,</span> P <span class="op">=</span> <span class="fl">1e6</span><span class="op">;</span></span>
+<span id="cb5-443"><a href="#cb5-443" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> out <span class="op">=</span> []<span class="op">;</span></span>
+<span id="cb5-444"><a href="#cb5-444" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (<span class="kw">let</span> k <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> k <span class="op">&lt;=</span> N<span class="op">;</span> k<span class="op">++</span>) {</span>
+<span id="cb5-445"><a href="#cb5-445" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> xt <span class="op">=</span> <span class="dv">10</span> <span class="op">+</span> vel <span class="op">*</span> k<span class="op">;</span></span>
+<span id="cb5-446"><a href="#cb5-446" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> z <span class="op">=</span> xt <span class="op">+</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">sqrt</span>(R) <span class="op">*</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">sqrt</span>(<span class="op">-</span><span class="dv">2</span> <span class="op">*</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">log</span>(<span class="fu">rand</span>())) <span class="op">*</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">cos</span>(<span class="dv">2</span> <span class="op">*</span> <span class="bu">Math</span><span class="op">.</span><span class="cn">PI</span> <span class="op">*</span> <span class="fu">rand</span>())<span class="op">;</span></span>
+<span id="cb5-447"><a href="#cb5-447" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> K <span class="op">=</span> P <span class="op">/</span> (P <span class="op">+</span> R)<span class="op">;</span></span>
+<span id="cb5-448"><a href="#cb5-448" aria-hidden="true" tabindex="-1"></a>    xh <span class="op">=</span> xh <span class="op">+</span> K <span class="op">*</span> (z <span class="op">-</span> xh)<span class="op">;</span></span>
+<span id="cb5-449"><a href="#cb5-449" aria-hidden="true" tabindex="-1"></a>    P <span class="op">=</span> (<span class="dv">1</span> <span class="op">-</span> K) <span class="op">*</span> P<span class="op">;</span></span>
+<span id="cb5-450"><a href="#cb5-450" aria-hidden="true" tabindex="-1"></a>    out<span class="op">.</span><span class="fu">push</span>({k<span class="op">,</span> xt<span class="op">,</span> z<span class="op">,</span> xh<span class="op">,</span> K})<span class="op">;</span></span>
+<span id="cb5-451"><a href="#cb5-451" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb5-452"><a href="#cb5-452" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> out<span class="op">;</span></span>
+<span id="cb5-453"><a href="#cb5-453" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb5-454"><a href="#cb5-454" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-455"><a href="#cb5-455" aria-hidden="true" tabindex="-1"></a><span class="fu">html</span><span class="vs">`&lt;p style="font-size: 0.9em; margin-bottom: 0"&gt;</span></span>
+<span id="cb5-456"><a href="#cb5-456" aria-hidden="true" tabindex="-1"></a><span class="vs">  &lt;svg width="28" height="10"&gt;&lt;line x1="0" y1="5" x2="28" y2="5" stroke="black" stroke-width="2"/&gt;&lt;/svg&gt; 참값</span></span>
+<span id="cb5-457"><a href="#cb5-457" aria-hidden="true" tabindex="-1"></a><span class="vs">  &amp;nbsp;&amp;nbsp;</span></span>
+<span id="cb5-458"><a href="#cb5-458" aria-hidden="true" tabindex="-1"></a><span class="vs">  &lt;svg width="12" height="10"&gt;&lt;circle cx="6" cy="5" r="3" fill="steelblue" fill-opacity="0.5"/&gt;&lt;/svg&gt; 측정값</span></span>
+<span id="cb5-459"><a href="#cb5-459" aria-hidden="true" tabindex="-1"></a><span class="vs">  &amp;nbsp;&amp;nbsp;</span></span>
+<span id="cb5-460"><a href="#cb5-460" aria-hidden="true" tabindex="-1"></a><span class="vs">  &lt;svg width="28" height="10"&gt;&lt;line x1="0" y1="5" x2="28" y2="5" stroke="orangered" stroke-width="2"/&gt;&lt;/svg&gt; 재귀 최소제곱 추정값</span></span>
+<span id="cb5-461"><a href="#cb5-461" aria-hidden="true" tabindex="-1"></a><span class="vs">&lt;/p&gt;`</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div>
 <div id="ojs-cell-5-1" data-nodetype="declaration">
@@ -877,16 +1007,16 @@ J(\hat{\mathbf{x}}) = (\mathbf{z} - \mathbf{H}\hat{\mathbf{x}})^\mathsf{T}\mathb
 </div>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb6" data-startfrom="365" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 364;"><span id="cb6-365"><a href="#cb6-365" aria-hidden="true" tabindex="-1"></a>Plot<span class="op">.</span><span class="fu">plot</span>({</span>
-<span id="cb6-366"><a href="#cb6-366" aria-hidden="true" tabindex="-1"></a>  <span class="dt">width</span><span class="op">:</span> <span class="dv">640</span><span class="op">,</span> <span class="dt">height</span><span class="op">:</span> <span class="dv">260</span><span class="op">,</span></span>
-<span id="cb6-367"><a href="#cb6-367" aria-hidden="true" tabindex="-1"></a>  <span class="dt">x</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"시점 k"</span>}<span class="op">,</span></span>
-<span id="cb6-368"><a href="#cb6-368" aria-hidden="true" tabindex="-1"></a>  <span class="dt">y</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"값"</span><span class="op">,</span> <span class="dt">grid</span><span class="op">:</span> <span class="kw">true</span>}<span class="op">,</span></span>
-<span id="cb6-369"><a href="#cb6-369" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marks</span><span class="op">:</span> [</span>
-<span id="cb6-370"><a href="#cb6-370" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">dot</span>(rlsData<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"k"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"z"</span><span class="op">,</span> <span class="dt">r</span><span class="op">:</span> <span class="dv">2</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> <span class="st">"steelblue"</span><span class="op">,</span> <span class="dt">fillOpacity</span><span class="op">:</span> <span class="fl">0.5</span>})<span class="op">,</span></span>
-<span id="cb6-371"><a href="#cb6-371" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">line</span>(rlsData<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"k"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"xt"</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> <span class="st">"black"</span><span class="op">,</span> <span class="dt">strokeWidth</span><span class="op">:</span> <span class="fl">1.5</span>})<span class="op">,</span></span>
-<span id="cb6-372"><a href="#cb6-372" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">line</span>(rlsData<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"k"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"xh"</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> <span class="st">"orangered"</span><span class="op">,</span> <span class="dt">strokeWidth</span><span class="op">:</span> <span class="dv">2</span>})</span>
-<span id="cb6-373"><a href="#cb6-373" aria-hidden="true" tabindex="-1"></a>  ]</span>
-<span id="cb6-374"><a href="#cb6-374" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb6" data-startfrom="465" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 464;"><span id="cb6-465"><a href="#cb6-465" aria-hidden="true" tabindex="-1"></a>Plot<span class="op">.</span><span class="fu">plot</span>({</span>
+<span id="cb6-466"><a href="#cb6-466" aria-hidden="true" tabindex="-1"></a>  <span class="dt">width</span><span class="op">:</span> <span class="dv">640</span><span class="op">,</span> <span class="dt">height</span><span class="op">:</span> <span class="dv">260</span><span class="op">,</span></span>
+<span id="cb6-467"><a href="#cb6-467" aria-hidden="true" tabindex="-1"></a>  <span class="dt">x</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"시점 k"</span>}<span class="op">,</span></span>
+<span id="cb6-468"><a href="#cb6-468" aria-hidden="true" tabindex="-1"></a>  <span class="dt">y</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"값"</span><span class="op">,</span> <span class="dt">grid</span><span class="op">:</span> <span class="kw">true</span>}<span class="op">,</span></span>
+<span id="cb6-469"><a href="#cb6-469" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marks</span><span class="op">:</span> [</span>
+<span id="cb6-470"><a href="#cb6-470" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">dot</span>(rlsData<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"k"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"z"</span><span class="op">,</span> <span class="dt">r</span><span class="op">:</span> <span class="dv">2</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> <span class="st">"steelblue"</span><span class="op">,</span> <span class="dt">fillOpacity</span><span class="op">:</span> <span class="fl">0.5</span>})<span class="op">,</span></span>
+<span id="cb6-471"><a href="#cb6-471" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">line</span>(rlsData<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"k"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"xt"</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> <span class="st">"black"</span><span class="op">,</span> <span class="dt">strokeWidth</span><span class="op">:</span> <span class="fl">1.5</span>})<span class="op">,</span></span>
+<span id="cb6-472"><a href="#cb6-472" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">line</span>(rlsData<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"k"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"xh"</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> <span class="st">"orangered"</span><span class="op">,</span> <span class="dt">strokeWidth</span><span class="op">:</span> <span class="dv">2</span>})</span>
+<span id="cb6-473"><a href="#cb6-473" aria-hidden="true" tabindex="-1"></a>  ]</span>
+<span id="cb6-474"><a href="#cb6-474" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div id="ojs-cell-6" data-nodetype="expression">
 
@@ -894,15 +1024,15 @@ J(\hat{\mathbf{x}}) = (\mathbf{z} - \mathbf{H}\hat{\mathbf{x}})^\mathsf{T}\mathb
 </div>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb7" data-startfrom="379" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 378;"><span id="cb7-379"><a href="#cb7-379" aria-hidden="true" tabindex="-1"></a>Plot<span class="op">.</span><span class="fu">plot</span>({</span>
-<span id="cb7-380"><a href="#cb7-380" aria-hidden="true" tabindex="-1"></a>  <span class="dt">width</span><span class="op">:</span> <span class="dv">640</span><span class="op">,</span> <span class="dt">height</span><span class="op">:</span> <span class="dv">180</span><span class="op">,</span></span>
-<span id="cb7-381"><a href="#cb7-381" aria-hidden="true" tabindex="-1"></a>  <span class="dt">x</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"시점 k"</span>}<span class="op">,</span></span>
-<span id="cb7-382"><a href="#cb7-382" aria-hidden="true" tabindex="-1"></a>  <span class="dt">y</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"이득 K"</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="dv">0</span><span class="op">,</span> <span class="dv">1</span>]<span class="op">,</span> <span class="dt">grid</span><span class="op">:</span> <span class="kw">true</span>}<span class="op">,</span></span>
-<span id="cb7-383"><a href="#cb7-383" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marks</span><span class="op">:</span> [</span>
-<span id="cb7-384"><a href="#cb7-384" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">line</span>(rlsData<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"k"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"K"</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> <span class="st">"orangered"</span><span class="op">,</span> <span class="dt">strokeWidth</span><span class="op">:</span> <span class="dv">2</span>})<span class="op">,</span></span>
-<span id="cb7-385"><a href="#cb7-385" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">ruleY</span>([<span class="dv">0</span>])</span>
-<span id="cb7-386"><a href="#cb7-386" aria-hidden="true" tabindex="-1"></a>  ]</span>
-<span id="cb7-387"><a href="#cb7-387" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb7" data-startfrom="479" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 478;"><span id="cb7-479"><a href="#cb7-479" aria-hidden="true" tabindex="-1"></a>Plot<span class="op">.</span><span class="fu">plot</span>({</span>
+<span id="cb7-480"><a href="#cb7-480" aria-hidden="true" tabindex="-1"></a>  <span class="dt">width</span><span class="op">:</span> <span class="dv">640</span><span class="op">,</span> <span class="dt">height</span><span class="op">:</span> <span class="dv">180</span><span class="op">,</span></span>
+<span id="cb7-481"><a href="#cb7-481" aria-hidden="true" tabindex="-1"></a>  <span class="dt">x</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"시점 k"</span>}<span class="op">,</span></span>
+<span id="cb7-482"><a href="#cb7-482" aria-hidden="true" tabindex="-1"></a>  <span class="dt">y</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"이득 K"</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="dv">0</span><span class="op">,</span> <span class="dv">1</span>]<span class="op">,</span> <span class="dt">grid</span><span class="op">:</span> <span class="kw">true</span>}<span class="op">,</span></span>
+<span id="cb7-483"><a href="#cb7-483" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marks</span><span class="op">:</span> [</span>
+<span id="cb7-484"><a href="#cb7-484" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">line</span>(rlsData<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"k"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"K"</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> <span class="st">"orangered"</span><span class="op">,</span> <span class="dt">strokeWidth</span><span class="op">:</span> <span class="dv">2</span>})<span class="op">,</span></span>
+<span id="cb7-485"><a href="#cb7-485" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">ruleY</span>([<span class="dv">0</span>])</span>
+<span id="cb7-486"><a href="#cb7-486" aria-hidden="true" tabindex="-1"></a>  ]</span>
+<span id="cb7-487"><a href="#cb7-487" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div id="ojs-cell-7" data-nodetype="expression">
 
@@ -1029,7 +1159,7 @@ J(\hat{\mathbf{x}}) = (\mathbf{z} - \mathbf{H}\hat{\mathbf{x}})^\mathsf{T}\mathb
 
 </main> <!-- /main -->
 <script type="ojs-module-contents">
-eyJjb250ZW50cyI6W3sibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6InZpZXdvZiBzMSA9IElucHV0cy5yYW5nZShbMC4yNSwgOV0sIHt2YWx1ZTogNCwgc3RlcDogMC4yNSwgbGFiZWw6IFwi7Lih7KCVIDHsnZgg67aE7IKwIM+D4oKBwrJcIn0pXG52aWV3b2YgczIgPSBJbnB1dHMucmFuZ2UoWzAuMjUsIDldLCB7dmFsdWU6IDEsIHN0ZXA6IDAuMjUsIGxhYmVsOiBcIuy4oeyglSAy7J2YIOu2hOyCsCDPg+KCgsKyXCJ9KVxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiY2VsbE5hbWUiOiJvanMtY2VsbC0yIiwiaW5saW5lIjpmYWxzZSwic291cmNlIjoiejEgPSAxMFxuejIgPSAxM1xuUHcgPSAxIC8gKDEgLyBzMSArIDEgLyBzMilcbnh3ID0gUHcgKiAoejEgLyBzMSArIHoyIC8gczIpXG5cbmh0bWxgPHA+7LaU7KCV6rCSIHjMgiA9IDxiPiR7eHcudG9GaXhlZCgyKX08L2I+LCAmbmJzcDsg7LaU7KCVIOyYpOywqCDrtoTsgrAgUCA9IDxiPiR7UHcudG9GaXhlZCgyKX08L2I+XG4mbmJzcDsgKM+D4oKBwrIgPSAke3MxfSwgz4PigoLCsiA9ICR7czJ9KTwvcD5gXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJjZWxsTmFtZSI6Im9qcy1jZWxsLTMiLCJpbmxpbmUiOmZhbHNlLCJzb3VyY2UiOiJQbG90LnBsb3Qoe1xuICB3aWR0aDogNjQwLCBoZWlnaHQ6IDE3MCxcbiAgeDoge2xhYmVsOiBcIuqwklwiLCBkb21haW46IFszLCAyMF0sIGdyaWQ6IHRydWV9LFxuICB5OiB7ZG9tYWluOiBbXCLstpTsoJXqsJIgeMyCXCIsIFwi7Lih7KCVIDJcIiwgXCLsuKHsoJUgMVwiXSwgbGFiZWw6IG51bGx9LFxuICBtYXJnaW5MZWZ0OiA3MCxcbiAgbWFya3M6IFtcbiAgICBQbG90LnJ1bGVZKFxuICAgICAgW3t5OiBcIuy4oeyglSAxXCIsIGE6IHoxIC0gTWF0aC5zcXJ0KHMxKSwgYjogejEgKyBNYXRoLnNxcnQoczEpfSxcbiAgICAgICB7eTogXCLsuKHsoJUgMlwiLCBhOiB6MiAtIE1hdGguc3FydChzMiksIGI6IHoyICsgTWF0aC5zcXJ0KHMyKX0sXG4gICAgICAge3k6IFwi7LaU7KCV6rCSIHjMglwiLCBhOiB4dyAtIE1hdGguc3FydChQdyksIGI6IHh3ICsgTWF0aC5zcXJ0KFB3KX1dLFxuICAgICAge3k6IFwieVwiLCB4MTogXCJhXCIsIHgyOiBcImJcIiwgc3Ryb2tlOiBkID0+IGQueSA9PT0gXCLstpTsoJXqsJIgeMyCXCIgPyBcIm9yYW5nZXJlZFwiIDogXCJzdGVlbGJsdWVcIiwgc3Ryb2tlV2lkdGg6IDN9KSxcbiAgICBQbG90LmRvdChcbiAgICAgIFt7eTogXCLsuKHsoJUgMVwiLCB4OiB6MX0sIHt5OiBcIuy4oeyglSAyXCIsIHg6IHoyfSwge3k6IFwi7LaU7KCV6rCSIHjMglwiLCB4OiB4d31dLFxuICAgICAge3k6IFwieVwiLCB4OiBcInhcIiwgcjogNSwgZmlsbDogZCA9PiBkLnkgPT09IFwi7LaU7KCV6rCSIHjMglwiID8gXCJvcmFuZ2VyZWRcIiA6IFwic3RlZWxibHVlXCJ9KVxuICBdXG59KVxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiY2VsbE5hbWUiOiJvanMtY2VsbC00IiwiaW5saW5lIjpmYWxzZSwic291cmNlIjoidmlld29mIHZlbCA9IElucHV0cy5yYW5nZShbMCwgMC4zXSwge3ZhbHVlOiAwLjEsIHN0ZXA6IDAuMDEsIGxhYmVsOiBcIuuMgOyDgeydmCDsho3rj4QgKOyLnOygkOuLuSDrs4DtmZTrn4kpXCJ9KVxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiY2VsbE5hbWUiOiJvanMtY2VsbC01IiwiaW5saW5lIjpmYWxzZSwic291cmNlIjoicmxzRGF0YSA9IHtcbiAgbGV0IHNlZWQgPSA0MjtcbiAgY29uc3QgcmFuZCA9ICgpID0+IChzZWVkID0gKHNlZWQgKiAxNjgwNykgJSAyMTQ3NDgzNjQ3KSAvIDIxNDc0ODM2NDc7XG4gIGZvciAobGV0IGkgPSAwOyBpIDwgMTA7IGkrKykgcmFuZCgpOyAgLy8g7LKY7J2MIOuqhyDqsJzripQg7LmY7Jqw7LmcIOqwkuydtCDrgpjsmYDshJwg67KE66a8XG4gIGNvbnN0IE4gPSAxMDAsIFIgPSA0O1xuICBsZXQgeGggPSAwLCBQID0gMWU2O1xuICBjb25zdCBvdXQgPSBbXTtcbiAgZm9yIChsZXQgayA9IDE7IGsgPD0gTjsgaysrKSB7XG4gICAgY29uc3QgeHQgPSAxMCArIHZlbCAqIGs7XG4gICAgY29uc3QgeiA9IHh0ICsgTWF0aC5zcXJ0KFIpICogTWF0aC5zcXJ0KC0yICogTWF0aC5sb2cocmFuZCgpKSkgKiBNYXRoLmNvcygyICogTWF0aC5QSSAqIHJhbmQoKSk7XG4gICAgY29uc3QgSyA9IFAgLyAoUCArIFIpO1xuICAgIHhoID0geGggKyBLICogKHogLSB4aCk7XG4gICAgUCA9ICgxIC0gSykgKiBQO1xuICAgIG91dC5wdXNoKHtrLCB4dCwgeiwgeGgsIEt9KTtcbiAgfVxuICByZXR1cm4gb3V0O1xufVxuXG5odG1sYDxwIHN0eWxlPVwiZm9udC1zaXplOiAwLjllbTsgbWFyZ2luLWJvdHRvbTogMFwiPlxuICA8c3ZnIHdpZHRoPVwiMjhcIiBoZWlnaHQ9XCIxMFwiPjxsaW5lIHgxPVwiMFwiIHkxPVwiNVwiIHgyPVwiMjhcIiB5Mj1cIjVcIiBzdHJva2U9XCJibGFja1wiIHN0cm9rZS13aWR0aD1cIjJcIi8+PC9zdmc+IOywuOqwklxuICAmbmJzcDsmbmJzcDtcbiAgPHN2ZyB3aWR0aD1cIjEyXCIgaGVpZ2h0PVwiMTBcIj48Y2lyY2xlIGN4PVwiNlwiIGN5PVwiNVwiIHI9XCIzXCIgZmlsbD1cInN0ZWVsYmx1ZVwiIGZpbGwtb3BhY2l0eT1cIjAuNVwiLz48L3N2Zz4g7Lih7KCV6rCSXG4gICZuYnNwOyZuYnNwO1xuICA8c3ZnIHdpZHRoPVwiMjhcIiBoZWlnaHQ9XCIxMFwiPjxsaW5lIHgxPVwiMFwiIHkxPVwiNVwiIHgyPVwiMjhcIiB5Mj1cIjVcIiBzdHJva2U9XCJvcmFuZ2VyZWRcIiBzdHJva2Utd2lkdGg9XCIyXCIvPjwvc3ZnPiDsnqzqt4Ag7LWc7IaM7KCc6rOxIOy2lOygleqwklxuPC9wPmBcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtNiIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6IlBsb3QucGxvdCh7XG4gIHdpZHRoOiA2NDAsIGhlaWdodDogMjYwLFxuICB4OiB7bGFiZWw6IFwi7Iuc7KCQIGtcIn0sXG4gIHk6IHtsYWJlbDogXCLqsJJcIiwgZ3JpZDogdHJ1ZX0sXG4gIG1hcmtzOiBbXG4gICAgUGxvdC5kb3QocmxzRGF0YSwge3g6IFwia1wiLCB5OiBcInpcIiwgcjogMiwgZmlsbDogXCJzdGVlbGJsdWVcIiwgZmlsbE9wYWNpdHk6IDAuNX0pLFxuICAgIFBsb3QubGluZShybHNEYXRhLCB7eDogXCJrXCIsIHk6IFwieHRcIiwgc3Ryb2tlOiBcImJsYWNrXCIsIHN0cm9rZVdpZHRoOiAxLjV9KSxcbiAgICBQbG90LmxpbmUocmxzRGF0YSwge3g6IFwia1wiLCB5OiBcInhoXCIsIHN0cm9rZTogXCJvcmFuZ2VyZWRcIiwgc3Ryb2tlV2lkdGg6IDJ9KVxuICBdXG59KVxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiY2VsbE5hbWUiOiJvanMtY2VsbC03IiwiaW5saW5lIjpmYWxzZSwic291cmNlIjoiUGxvdC5wbG90KHtcbiAgd2lkdGg6IDY0MCwgaGVpZ2h0OiAxODAsXG4gIHg6IHtsYWJlbDogXCLsi5zsoJAga1wifSxcbiAgeToge2xhYmVsOiBcIuydtOuTnSBLXCIsIGRvbWFpbjogWzAsIDFdLCBncmlkOiB0cnVlfSxcbiAgbWFya3M6IFtcbiAgICBQbG90LmxpbmUocmxzRGF0YSwge3g6IFwia1wiLCB5OiBcIktcIiwgc3Ryb2tlOiBcIm9yYW5nZXJlZFwiLCBzdHJva2VXaWR0aDogMn0pLFxuICAgIFBsb3QucnVsZVkoWzBdKVxuICBdXG59KVxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJzaGlueUlucHV0KCdzMScpIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJzaGlueUlucHV0KCdzMicpIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJzaGlueUlucHV0KCd2ZWwnKSJ9XX0=
+eyJjb250ZW50cyI6W3sibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6InZpZXdvZiBzMSA9IElucHV0cy5yYW5nZShbMC4yNSwgOV0sIHt2YWx1ZTogNCwgc3RlcDogMC4yNSwgbGFiZWw6IFwi7Lih7KCVIDHsnZgg67aE7IKwIM+D4oKBwrJcIn0pXG52aWV3b2YgczIgPSBJbnB1dHMucmFuZ2UoWzAuMjUsIDldLCB7dmFsdWU6IDEsIHN0ZXA6IDAuMjUsIGxhYmVsOiBcIuy4oeyglSAy7J2YIOu2hOyCsCDPg+KCgsKyXCJ9KVxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiY2VsbE5hbWUiOiJvanMtY2VsbC0yIiwiaW5saW5lIjpmYWxzZSwic291cmNlIjoiejEgPSAxMFxuejIgPSAxM1xuUHcgPSAxIC8gKDEgLyBzMSArIDEgLyBzMilcbnh3ID0gUHcgKiAoejEgLyBzMSArIHoyIC8gczIpXG5cbmh0bWxgPHAgc3R5bGU9XCJtYXJnaW4tYm90dG9tOiAwXCI+7LaU7KCV6rCSIHjMgiA9IDxiPiR7eHcudG9GaXhlZCgyKX08L2I+LCAmbmJzcDsg7LaU7KCVIOyYpOywqCDrtoTsgrAgUCA9IDxiPiR7UHcudG9GaXhlZCgyKX08L2I+XG4mbmJzcDsgKM+D4oKBwrIgPSAke3MxfSwgz4PigoLCsiA9ICR7czJ9KTwvcD5cbjxwIHN0eWxlPVwibWFyZ2luLWxlZnQ6IDEuMWVtXCI+4oC7IOy2lOyglSDsmKTssKgg67aE7IKwKFAp7J2AIOuLpOydjCDsoIjsl5DshJwg64uk66O4PC9wPmBcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMyIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6IlBsb3QucGxvdCh7XG4gIHdpZHRoOiA2NDAsIGhlaWdodDogMTcwLFxuICB4OiB7bGFiZWw6IFwi6rCSXCIsIGRvbWFpbjogWzMsIDIwXSwgZ3JpZDogdHJ1ZX0sXG4gIHk6IHtkb21haW46IFtcIuy2lOygleqwkiB4zIJcIiwgXCLsuKHsoJUgMlwiLCBcIuy4oeyglSAxXCJdLCBsYWJlbDogbnVsbH0sXG4gIG1hcmdpbkxlZnQ6IDcwLFxuICBtYXJrczogW1xuICAgIFBsb3QucnVsZVkoXG4gICAgICBbe3k6IFwi7Lih7KCVIDFcIiwgYTogejEgLSBNYXRoLnNxcnQoczEpLCBiOiB6MSArIE1hdGguc3FydChzMSl9LFxuICAgICAgIHt5OiBcIuy4oeyglSAyXCIsIGE6IHoyIC0gTWF0aC5zcXJ0KHMyKSwgYjogejIgKyBNYXRoLnNxcnQoczIpfSxcbiAgICAgICB7eTogXCLstpTsoJXqsJIgeMyCXCIsIGE6IHh3IC0gTWF0aC5zcXJ0KFB3KSwgYjogeHcgKyBNYXRoLnNxcnQoUHcpfV0sXG4gICAgICB7eTogXCJ5XCIsIHgxOiBcImFcIiwgeDI6IFwiYlwiLCBzdHJva2U6IGQgPT4gZC55ID09PSBcIuy2lOygleqwkiB4zIJcIiA/IFwib3JhbmdlcmVkXCIgOiBcInN0ZWVsYmx1ZVwiLCBzdHJva2VXaWR0aDogM30pLFxuICAgIFBsb3QuZG90KFxuICAgICAgW3t5OiBcIuy4oeyglSAxXCIsIHg6IHoxfSwge3k6IFwi7Lih7KCVIDJcIiwgeDogejJ9LCB7eTogXCLstpTsoJXqsJIgeMyCXCIsIHg6IHh3fV0sXG4gICAgICB7eTogXCJ5XCIsIHg6IFwieFwiLCByOiA1LCBmaWxsOiBkID0+IGQueSA9PT0gXCLstpTsoJXqsJIgeMyCXCIgPyBcIm9yYW5nZXJlZFwiIDogXCJzdGVlbGJsdWVcIn0pXG4gIF1cbn0pXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJjZWxsTmFtZSI6Im9qcy1jZWxsLTQiLCJpbmxpbmUiOmZhbHNlLCJzb3VyY2UiOiJ2aWV3b2YgdmVsID0gSW5wdXRzLnJhbmdlKFswLCAwLjNdLCB7dmFsdWU6IDAuMSwgc3RlcDogMC4wMSwgbGFiZWw6IFwi64yA7IOB7J2YIOyGjeuPhCAo7Iuc7KCQ64u5IOuzgO2ZlOufiSlcIn0pXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJjZWxsTmFtZSI6Im9qcy1jZWxsLTUiLCJpbmxpbmUiOmZhbHNlLCJzb3VyY2UiOiJybHNEYXRhID0ge1xuICBsZXQgc2VlZCA9IDQyO1xuICBjb25zdCByYW5kID0gKCkgPT4gKHNlZWQgPSAoc2VlZCAqIDE2ODA3KSAlIDIxNDc0ODM2NDcpIC8gMjE0NzQ4MzY0NztcbiAgZm9yIChsZXQgaSA9IDA7IGkgPCAxMDsgaSsrKSByYW5kKCk7ICAvLyDsspjsnYwg66qHIOqwnOuKlCDsuZjsmrDsuZwg6rCS7J20IOuCmOyZgOyEnCDrsoTrprxcbiAgY29uc3QgTiA9IDEwMCwgUiA9IDQ7XG4gIGxldCB4aCA9IDAsIFAgPSAxZTY7XG4gIGNvbnN0IG91dCA9IFtdO1xuICBmb3IgKGxldCBrID0gMTsgayA8PSBOOyBrKyspIHtcbiAgICBjb25zdCB4dCA9IDEwICsgdmVsICogaztcbiAgICBjb25zdCB6ID0geHQgKyBNYXRoLnNxcnQoUikgKiBNYXRoLnNxcnQoLTIgKiBNYXRoLmxvZyhyYW5kKCkpKSAqIE1hdGguY29zKDIgKiBNYXRoLlBJICogcmFuZCgpKTtcbiAgICBjb25zdCBLID0gUCAvIChQICsgUik7XG4gICAgeGggPSB4aCArIEsgKiAoeiAtIHhoKTtcbiAgICBQID0gKDEgLSBLKSAqIFA7XG4gICAgb3V0LnB1c2goe2ssIHh0LCB6LCB4aCwgS30pO1xuICB9XG4gIHJldHVybiBvdXQ7XG59XG5cbmh0bWxgPHAgc3R5bGU9XCJmb250LXNpemU6IDAuOWVtOyBtYXJnaW4tYm90dG9tOiAwXCI+XG4gIDxzdmcgd2lkdGg9XCIyOFwiIGhlaWdodD1cIjEwXCI+PGxpbmUgeDE9XCIwXCIgeTE9XCI1XCIgeDI9XCIyOFwiIHkyPVwiNVwiIHN0cm9rZT1cImJsYWNrXCIgc3Ryb2tlLXdpZHRoPVwiMlwiLz48L3N2Zz4g7LC46rCSXG4gICZuYnNwOyZuYnNwO1xuICA8c3ZnIHdpZHRoPVwiMTJcIiBoZWlnaHQ9XCIxMFwiPjxjaXJjbGUgY3g9XCI2XCIgY3k9XCI1XCIgcj1cIjNcIiBmaWxsPVwic3RlZWxibHVlXCIgZmlsbC1vcGFjaXR5PVwiMC41XCIvPjwvc3ZnPiDsuKHsoJXqsJJcbiAgJm5ic3A7Jm5ic3A7XG4gIDxzdmcgd2lkdGg9XCIyOFwiIGhlaWdodD1cIjEwXCI+PGxpbmUgeDE9XCIwXCIgeTE9XCI1XCIgeDI9XCIyOFwiIHkyPVwiNVwiIHN0cm9rZT1cIm9yYW5nZXJlZFwiIHN0cm9rZS13aWR0aD1cIjJcIi8+PC9zdmc+IOyerOq3gCDstZzshozsoJzqs7Eg7LaU7KCV6rCSXG48L3A+YFxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiY2VsbE5hbWUiOiJvanMtY2VsbC02IiwiaW5saW5lIjpmYWxzZSwic291cmNlIjoiUGxvdC5wbG90KHtcbiAgd2lkdGg6IDY0MCwgaGVpZ2h0OiAyNjAsXG4gIHg6IHtsYWJlbDogXCLsi5zsoJAga1wifSxcbiAgeToge2xhYmVsOiBcIuqwklwiLCBncmlkOiB0cnVlfSxcbiAgbWFya3M6IFtcbiAgICBQbG90LmRvdChybHNEYXRhLCB7eDogXCJrXCIsIHk6IFwielwiLCByOiAyLCBmaWxsOiBcInN0ZWVsYmx1ZVwiLCBmaWxsT3BhY2l0eTogMC41fSksXG4gICAgUGxvdC5saW5lKHJsc0RhdGEsIHt4OiBcImtcIiwgeTogXCJ4dFwiLCBzdHJva2U6IFwiYmxhY2tcIiwgc3Ryb2tlV2lkdGg6IDEuNX0pLFxuICAgIFBsb3QubGluZShybHNEYXRhLCB7eDogXCJrXCIsIHk6IFwieGhcIiwgc3Ryb2tlOiBcIm9yYW5nZXJlZFwiLCBzdHJva2VXaWR0aDogMn0pXG4gIF1cbn0pXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJjZWxsTmFtZSI6Im9qcy1jZWxsLTciLCJpbmxpbmUiOmZhbHNlLCJzb3VyY2UiOiJQbG90LnBsb3Qoe1xuICB3aWR0aDogNjQwLCBoZWlnaHQ6IDE4MCxcbiAgeDoge2xhYmVsOiBcIuyLnOygkCBrXCJ9LFxuICB5OiB7bGFiZWw6IFwi7J2065OdIEtcIiwgZG9tYWluOiBbMCwgMV0sIGdyaWQ6IHRydWV9LFxuICBtYXJrczogW1xuICAgIFBsb3QubGluZShybHNEYXRhLCB7eDogXCJrXCIsIHk6IFwiS1wiLCBzdHJva2U6IFwib3JhbmdlcmVkXCIsIHN0cm9rZVdpZHRoOiAyfSksXG4gICAgUGxvdC5ydWxlWShbMF0pXG4gIF1cbn0pXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6InNoaW55SW5wdXQoJ3MxJykifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6InNoaW55SW5wdXQoJ3MyJykifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6InNoaW55SW5wdXQoJ3ZlbCcpIn1dfQ==
 </script>
 <script type="module">
 if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
