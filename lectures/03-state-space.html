@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ko" xml:lang="ko"><head>
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-3218d7d29a29f08bc4fdf3802c3e3ca5.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-d0fa7f570a88828ad95d1eaf57e59678.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-9b7c76d610c906bf5e4449beb75815c1.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-d0fa7f570a88828ad95d1eaf57e59678.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light"><meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="상태 벡터, 연속시간 모델의 이산화, F와 Q, 공분산 예측, H와 R">
+
+<title>3강. 상태공간 모델 – Kalman Filter Notes for GNSS</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-3218d7d29a29f08bc4fdf3802c3e3ca5.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-d0fa7f570a88828ad95d1eaf57e59678.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-9b7c76d610c906bf5e4449beb75815c1.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-d0fa7f570a88828ad95d1eaf57e59678.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script src="../site_libs/quarto-contrib/live-runtime/live-runtime.js" type="module"></script>
+<link href="../site_libs/quarto-contrib/live-runtime/live-runtime.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "일치 없음",
+    "search-matching-documents-text": "일치된 문서",
+    "search-copy-link-title": "검색 링크 복사",
+    "search-hide-matches-text": "추가 검색 결과 숨기기",
+    "search-more-match-text": "추가 검색결과",
+    "search-more-matches-text": "추가 검색결과",
+    "search-clear-button-title": "제거",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "취소",
+    "search-submit-button-title": "검색",
+    "search-label": "검색"
+  }
+}</script>
+<script type="module" src="../site_libs/quarto-ojs/quarto-ojs-runtime.js"></script>
+<link href="../site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../styles.css">
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="웹사이트">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Kalman Filter Notes for GNSS</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="탐색 전환" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../lectures/index.html"> 
+<span class="menu-text">Lecture Notes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../implementations/index.html"> 
+<span class="menu-text">Implementations</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../projects/index.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/Shyun92-HUB/kalman-filter"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="다크 모드 전환" aria-label="다크 모드 전환"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="검색"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">목차</h2>
+   
+  <ul>
+  <li><a href="#상태-벡터-state-vector-mathbfx" id="toc-상태-벡터-state-vector-mathbfx" class="nav-link active" data-scroll-target="#상태-벡터-state-vector-mathbfx"><span class="header-section-number">1</span> 상태 벡터 (state vector, <span class="math inline">\(\mathbf{x}\)</span>)</a></li>
+  <li><a href="#연속시간-모델-continuous-time-model" id="toc-연속시간-모델-continuous-time-model" class="nav-link" data-scroll-target="#연속시간-모델-continuous-time-model"><span class="header-section-number">2</span> 연속시간 모델 (continuous-time model)</a></li>
+  <li><a href="#이산화-상태-천이-행렬-state-transition-matrix-mathbff" id="toc-이산화-상태-천이-행렬-state-transition-matrix-mathbff" class="nav-link" data-scroll-target="#이산화-상태-천이-행렬-state-transition-matrix-mathbff"><span class="header-section-number">3</span> 이산화: 상태 천이 행렬 (state transition matrix, <span class="math inline">\(\mathbf{F}\)</span>)</a></li>
+  <li><a href="#과정-잡음-공분산-process-noise-covariance-mathbfq" id="toc-과정-잡음-공분산-process-noise-covariance-mathbfq" class="nav-link" data-scroll-target="#과정-잡음-공분산-process-noise-covariance-mathbfq"><span class="header-section-number">4</span> 과정 잡음 공분산 (process noise covariance, <span class="math inline">\(\mathbf{Q}\)</span>)</a></li>
+  <li><a href="#공분산-예측-covariance-prediction" id="toc-공분산-예측-covariance-prediction" class="nav-link" data-scroll-target="#공분산-예측-covariance-prediction"><span class="header-section-number">5</span> 공분산 예측 (covariance prediction)</a></li>
+  <li><a href="#측정-모델-measurement-model-mathbfh-mathbfr" id="toc-측정-모델-measurement-model-mathbfh-mathbfr" class="nav-link" data-scroll-target="#측정-모델-measurement-model-mathbfh-mathbfr"><span class="header-section-number">6</span> 측정 모델 (measurement model, <span class="math inline">\(\mathbf{H}\)</span>, <span class="math inline">\(\mathbf{R}\)</span>)</a></li>
+  <li><a href="#gnss-예-수신기-시계-모델" id="toc-gnss-예-수신기-시계-모델" class="nav-link" data-scroll-target="#gnss-예-수신기-시계-모델"><span class="header-section-number">7</span> GNSS 예: 수신기 시계 모델</a></li>
+  <li><a href="#강의-정리" id="toc-강의-정리" class="nav-link" data-scroll-target="#강의-정리"><span class="header-section-number">8</span> 강의 정리</a></li>
+  <li><a href="#정리-문제" id="toc-정리-문제" class="nav-link" data-scroll-target="#정리-문제"><span class="header-section-number">9</span> 정리 문제</a>
+  <ul class="collapse">
+  <li><a href="#이해-과정-잡음이-없는데도-생기는-공분산" id="toc-이해-과정-잡음이-없는데도-생기는-공분산" class="nav-link" data-scroll-target="#이해-과정-잡음이-없는데도-생기는-공분산"><span class="header-section-number">9.1</span> [이해] 과정 잡음이 없는데도 생기는 공분산</a></li>
+  <li><a href="#사고-한-번에-예측하기와-나누어-예측하기" id="toc-사고-한-번에-예측하기와-나누어-예측하기" class="nav-link" data-scroll-target="#사고-한-번에-예측하기와-나누어-예측하기"><span class="header-section-number">9.2</span> [사고] 한 번에 예측하기와 나누어 예측하기</a></li>
+  </ul></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/Shyun92-HUB/kalman-filter/blob/main/lectures/03-state-space.qmd" class="toc-action"><i class="bi bi-github"></i>소스코드 보기</a></li></ul></div><div class="toc-actions"><ul><li><a href="https://github.com/Shyun92-HUB/kalman-filter/blob/main/lectures/03-state-space.qmd" class="toc-action"><i class="bi bi-github"></i>소스코드 보기</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">3강. 상태공간 모델</h1>
+  <div class="quarto-categories">
+    <div class="quarto-category">이론</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    상태 벡터, 연속시간 모델의 이산화, F와 Q, 공분산 예측, H와 R
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+    <div>
+    <div class="quarto-title-meta-heading">공개일</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">2026년 12월 22일</p>
+    </div>
+  </div>
+  
+    <div>
+    <div class="quarto-title-meta-heading">최종 갱신일</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date-modified">2026년 12월 22일</p>
+    </div>
+  </div>
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">힌트</span>이 강의를 보는 관점
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>핵심 질문: 여러 값이 함께 변하는 대상을 칼만 필터가 다룰 수 있는 식으로 어떻게 나타내는가?</strong></p>
+<ul>
+<li>2강은 상태가 하나(스칼라) → 실제 대상은 위치와 속도처럼 여러 값이 서로 영향을 주며 변함</li>
+<li>이 강의에서 하는 일: 2강의 <span class="math inline">\(a\)</span>, <span class="math inline">\(q\)</span>, <span class="math inline">\(h\)</span>, <span class="math inline">\(R\)</span> 을 행렬 <span class="math inline">\(\mathbf{F}\)</span>, <span class="math inline">\(\mathbf{Q}\)</span>, <span class="math inline">\(\mathbf{H}\)</span>, <span class="math inline">\(\mathbf{R}\)</span> 로 확장</li>
+<li>물리 법칙은 보통 연속시간(미분방정식)으로 쓰여 있음 → 측정이 들어오는 이산 시점 사이의 관계로 바꾸는 과정(이산화)이 핵심</li>
+</ul>
+</div>
+</div>
+<div class="callout callout-style-default callout-important no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">중요</span>핵심 요약
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>상태 벡터</strong> <span class="math inline">\(\mathbf{x}\)</span>: 다음 시점을 예측하는 데 필요한 값들의 모음</li>
+<li><strong>상태 천이 행렬</strong> <span class="math inline">\(\mathbf{F} = e^{\mathbf{A}\Delta t}\)</span>: 연속시간 모델 <span class="math inline">\(\dot{\mathbf{x}} = \mathbf{A}\mathbf{x} + \mathbf{G}w\)</span> 를 <span class="math inline">\(\Delta t\)</span> 동안 적분한 결과</li>
+<li><strong>과정 잡음 공분산</strong> <span class="math inline">\(\mathbf{Q}\)</span>: <span class="math inline">\(\Delta t\)</span> 동안 쌓인 과정 잡음의 공분산 → 잡음의 세기 <span class="math inline">\(q_c\)</span> 와 <span class="math inline">\(\Delta t\)</span> 로 결정</li>
+<li><strong>공분산 예측</strong> <span class="math inline">\(\mathbf{P}^- = \mathbf{F}\mathbf{P}^+\mathbf{F}^\mathsf{T} + \mathbf{Q}\)</span>: 0강 공분산 전파 + 새로 쌓인 잡음
+<ul>
+<li>처음에 상관이 없던 상태들 사이에도 공분산이 생김</li>
+</ul></li>
+<li><strong>측정 행렬</strong> <span class="math inline">\(\mathbf{H}\)</span>: 행 = 측정 개수, 열 = 상태 개수</li>
+</ul>
+<p><strong>핵심 수식</strong></p>
+<p><span class="math display">\[
+\begin{aligned}
+\mathbf{x}_k &amp;= \mathbf{F}\mathbf{x}_{k-1} + \mathbf{w}_{k-1}, \quad \mathbf{z}_k = \mathbf{H}\mathbf{x}_k + \mathbf{v}_k &amp;&amp; \small{\text{(상태공간 모델)}} \\
+\mathbf{F} &amp;= e^{\mathbf{A}\Delta t}, \quad \mathbf{Q} = \int_0^{\Delta t} e^{\mathbf{A}\tau}\mathbf{G}q_c\mathbf{G}^\mathsf{T}e^{\mathbf{A}^\mathsf{T}\tau}\,d\tau &amp;&amp; \small{\text{(이산화)}} \\
+\hat{\mathbf{x}}_k^- &amp;= \mathbf{F}\hat{\mathbf{x}}_{k-1}^+, \quad \mathbf{P}_k^- = \mathbf{F}\mathbf{P}_{k-1}^+\mathbf{F}^\mathsf{T} + \mathbf{Q} &amp;&amp; \small{\text{(예측)}}
+\end{aligned}
+\]</span></p>
+</div>
+</div>
+<section id="상태-벡터-state-vector-mathbfx" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="상태-벡터-state-vector-mathbfx"><span class="header-section-number">1</span> 상태 벡터 (state vector, <span class="math inline">\(\mathbf{x}\)</span>)</h2>
+<ul>
+<li>추정하려는 값들을 하나의 벡터로 모은 것</li>
+<li>포함할 값의 기준: 현재 값을 알면 다음 시점의 값을 예측할 수 있는 최소한의 값들</li>
+<li>예: 일정한 속도로 움직이는 물체 (<strong>등속 모델</strong>, constant velocity, CV)</li>
+</ul>
+<p><span class="math display">\[
+\mathbf{x} = \begin{bmatrix} p \\ v \end{bmatrix}
+\qquad
+\begin{aligned}
+p &amp;: \text{위치} \\
+v &amp;: \text{속도}
+\end{aligned}
+\]</span></p>
+<ul>
+<li>위치만으로는 다음 위치를 예측할 수 없음 (얼마나 빨리 움직이는지 모름) → 속도도 상태에 포함</li>
+<li>속도를 직접 측정하지 않아도 상태에 넣을 수 있음 → 위치 측정이 쌓이면서 속도도 추정됨 (4강)</li>
+</ul>
+<p><span class="bullet-note">※ 무엇을 상태에 넣을지는 모델링 선택 → 7강에서 바이어스 등을 상태로 추가하는 방법을 다룸</span></p>
+</section>
+<section id="연속시간-모델-continuous-time-model" class="level2" data-number="2">
+<h2 data-number="2" class="anchored" data-anchor-id="연속시간-모델-continuous-time-model"><span class="header-section-number">2</span> 연속시간 모델 (continuous-time model)</h2>
+<ul>
+<li>상태가 시간에 따라 변하는 비율(시간 미분)을 상태의 선형 결합으로 나타냄 (<a href="#eq-ct-model" class="quarto-xref">Eq.&nbsp;1</a>)</li>
+</ul>
+<p><span id="eq-ct-model"><span class="math display">\[
+\dot{\mathbf{x}}(t) = \mathbf{A}\mathbf{x}(t) + \mathbf{G}w(t)
+\tag{1}\]</span></span></p>
+<ul>
+<li><p><span class="math inline">\(\mathbf{A}\)</span>: 상태의 순간 변화율을 정하는 행렬</p></li>
+<li><p><span class="math inline">\(w(t)\)</span>: 연속시간 과정 잡음 → 모델이 반영하지 못하는 변화</p></li>
+<li><p><span class="math inline">\(\mathbf{G}\)</span>: 과정 잡음이 어느 상태에 직접 들어가는지 정하는 행렬</p></li>
+<li><p>등속 모델: 위치의 변화율 = 속도, 속도의 변화율 = 가속도(모르는 값이라 잡음으로 둠)</p></li>
+</ul>
+<p><span class="math display">\[
+\begin{bmatrix} \dot{p} \\ \dot{v} \end{bmatrix}
+= \underbrace{\begin{bmatrix} 0 &amp; 1 \\ 0 &amp; 0 \end{bmatrix}}_{\mathbf{A}}
+\begin{bmatrix} p \\ v \end{bmatrix}
++ \underbrace{\begin{bmatrix} 0 \\ 1 \end{bmatrix}}_{\mathbf{G}} w
+\]</span></p>
+<ul>
+<li>1행: <span class="math inline">\(\dot{p} = v\)</span>, 2행: <span class="math inline">\(\dot{v} = w\)</span> (가속도가 잡음으로 직접 들어감)</li>
+</ul>
+</section>
+<section id="이산화-상태-천이-행렬-state-transition-matrix-mathbff" class="level2" data-number="3">
+<h2 data-number="3" class="anchored" data-anchor-id="이산화-상태-천이-행렬-state-transition-matrix-mathbff"><span class="header-section-number">3</span> 이산화: 상태 천이 행렬 (state transition matrix, <span class="math inline">\(\mathbf{F}\)</span>)</h2>
+<ul>
+<li>측정은 이산 시점 <span class="math inline">\(t_{k-1}\)</span>, <span class="math inline">\(t_k\)</span> (<span class="math inline">\(\Delta t = t_k - t_{k-1}\)</span>) 에 들어옴 → 두 시점 사이의 관계가 필요</li>
+<li>잡음을 뺀 <a href="#eq-ct-model" class="quarto-xref">Eq.&nbsp;1</a> 을 <span class="math inline">\(\Delta t\)</span> 동안 적분하면 (<a href="#eq-F" class="quarto-xref">Eq.&nbsp;2</a>)</li>
+</ul>
+<p><span id="eq-F"><span class="math display">\[
+\mathbf{F} = e^{\mathbf{A}\Delta t} = \mathbf{I} + \mathbf{A}\Delta t + \frac{\mathbf{A}^2\Delta t^2}{2!} + \frac{\mathbf{A}^3\Delta t^3}{3!} + \cdots
+\tag{2}\]</span></span></p>
+<ul>
+<li><strong>행렬 지수</strong> (matrix exponential) <span class="math inline">\(e^{\mathbf{A}\Delta t}\)</span>: 스칼라 지수함수의 급수 정의를 행렬에 적용한 것</li>
+<li>등속 모델: <span class="math inline">\(\mathbf{A}^2 = \mathbf{0}\)</span> 이라 급수가 1차에서 끝남 → 근사가 아니라 정확한 값</li>
+</ul>
+<p><span class="math display">\[
+\mathbf{F} = \mathbf{I} + \mathbf{A}\Delta t = \begin{bmatrix} 1 &amp; \Delta t \\ 0 &amp; 1 \end{bmatrix}
+\qquad (p_k = p_{k-1} + v_{k-1}\Delta t, \;\; v_k = v_{k-1})
+\]</span></p>
+<ul>
+<li><p>일반적으로는 급수가 끝나지 않음 → 몇 차에서 자르면 근사 (1차에서 자르는 것을 <strong>오일러 이산화</strong>라고 부름)</p>
+<p><span class="sub-note">※ 등가속 모델(상태 <span class="math inline">\([p \;\; v \;\; a]^\mathsf{T}\)</span>)은 <span class="math inline">\(\mathbf{A}^3 = \mathbf{0}\)</span> 이라 2차까지 써야 정확, 1차에서 자르면 위치의 <span class="math inline">\(\frac{1}{2}a\Delta t^2\)</span> 항이 빠짐</span></p></li>
+<li><p><span class="math inline">\(\mathbf{F}\)</span> 는 그때의 <span class="math inline">\(\Delta t\)</span> 로 계산 → 측정 간격이 바뀌거나(자료 공백 등) <span class="math inline">\(\mathbf{A}\)</span> 가 상태에 따라 바뀌면(9강 EKF) 매 시점 다시 계산</p></li>
+</ul>
+<div class="note-box">
+<details>
+<summary>
+<b>[참고] 이산화와 선형화의 구분</b>
+</summary>
+<ul>
+<li>둘 다 테일러 급수를 1차에서 자르는 근사를 쓸 수 있지만, 무엇에 대해 전개하는지가 다름
+<ul>
+<li><strong>시간</strong>에 대해 전개: 이산화 (<span class="math inline">\(\mathbf{F} \approx \mathbf{I} + \mathbf{A}\Delta t\)</span>)</li>
+<li><strong>상태</strong>에 대해 전개: 선형화 (비선형 모델을 추정값 근처에서 직선으로 근사, 자코비안 사용, 9강)</li>
+</ul></li>
+<li>칼만 필터의 “선형”은 상태에 대해 선형이라는 뜻
+<ul>
+<li><span class="math inline">\(\mathbf{F} = e^{\mathbf{A}\Delta t}\)</span> 는 몇 차에서 자르든 상태에 대해 이미 선형 → 이산화를 근사로 해도 선형 칼만 필터</li>
+</ul></li>
+</ul>
+<p>※ MATLAB <code>expm</code>, Python <code>scipy.linalg.expm</code> 은 급수를 직접 더하지 않고 수치 알고리즘(Padé 근사와 scaling-and-squaring)으로 행렬 지수를 계산</p>
+</details>
+</div>
+</section>
+<section id="과정-잡음-공분산-process-noise-covariance-mathbfq" class="level2" data-number="4">
+<h2 data-number="4" class="anchored" data-anchor-id="과정-잡음-공분산-process-noise-covariance-mathbfq"><span class="header-section-number">4</span> 과정 잡음 공분산 (process noise covariance, <span class="math inline">\(\mathbf{Q}\)</span>)</h2>
+<ul>
+<li><p>이산 모델: <span class="math inline">\(\mathbf{x}_k = \mathbf{F}\mathbf{x}_{k-1} + \mathbf{w}_{k-1}\)</span></p></li>
+<li><p><span class="math inline">\(\mathbf{w}_{k-1}\)</span>: <span class="math inline">\(\Delta t\)</span> 동안 연속시간 잡음 <span class="math inline">\(w(t)\)</span> 가 쌓여 상태에 남긴 영향, 그 공분산이 <span class="math inline">\(\mathbf{Q}\)</span></p></li>
+<li><p>연속시간 잡음은 <strong>백색잡음</strong> (white noise) 으로 가정: 서로 다른 순간의 값이 서로 독립인 잡음</p></li>
+<li><p><strong>잡음의 세기</strong> <span class="math inline">\(q_c\)</span> (전력 스펙트럼 밀도, power spectral density, PSD)</p>
+<ul>
+<li>연속 백색잡음은 한 순간의 분산이 정의되지 않음 → 대신 단위 시간당 쌓이는 분산으로 세기를 나타냄</li>
+<li>예: 속도에 쌓이는 분산 = <span class="math inline">\(q_c\,\Delta t\)</span> (시간에 비례해 쌓임)</li>
+<li>단위: 가속도 잡음이면 (m/s²)²·s = m²/s³ (분산이라 제곱, 단위 시간당이라 시간을 곱함)</li>
+</ul></li>
+<li><p><span class="math inline">\(\mathbf{Q}\)</span> 의 계산 (<a href="#eq-Q" class="quarto-xref">Eq.&nbsp;3</a>)</p></li>
+</ul>
+<p><span id="eq-Q"><span class="math display">\[
+\mathbf{Q} = \int_0^{\Delta t} e^{\mathbf{A}\tau}\mathbf{G}\,q_c\,\mathbf{G}^\mathsf{T}e^{\mathbf{A}^\mathsf{T}\tau}\,d\tau
+\tag{3}\]</span></span></p>
+<ul>
+<li>등속 모델에 적용하면</li>
+</ul>
+<p><span class="math display">\[
+\mathbf{Q} = q_c \begin{bmatrix} \Delta t^3/3 &amp; \Delta t^2/2 \\ \Delta t^2/2 &amp; \Delta t \end{bmatrix}
+\]</span></p>
+<ul>
+<li>속도 성분 (<span class="math inline">\(q_c\Delta t\)</span>): 가속도 잡음이 한 번 적분되어 쌓인 분산</li>
+<li>위치 성분 (<span class="math inline">\(q_c\Delta t^3/3\)</span>): 속도에 쌓인 잡음이 다시 위치로 옮겨 가며 쌓임 → <span class="math inline">\(\Delta t\)</span> 에 더 빠르게 커짐</li>
+<li>비대각 (<span class="math inline">\(q_c\Delta t^2/2\)</span>): 같은 가속도 잡음이 위치와 속도 모두에 영향 → 두 오차가 같은 방향으로 벗어남</li>
+</ul>
+<div class="note-box">
+<details>
+<summary>
+<b>[참고] 유도: <span class="math inline">\(\mathbf{Q}\)</span> 적분식 (<a href="#eq-Q" class="quarto-xref">Eq.&nbsp;3</a>) 의 의미</b>
+</summary>
+<ul>
+<li><span class="math inline">\(\Delta t\)</span> 를 짧은 조각 <span class="math inline">\(d\tau\)</span> 로 나누면, 각 조각에서 들어온 잡음의 공분산은 <span class="math inline">\(\mathbf{G}q_c\mathbf{G}^\mathsf{T}d\tau\)</span></li>
+<li>구간 끝까지 <span class="math inline">\(\tau\)</span> 만큼 남은 조각의 잡음은 <span class="math inline">\(e^{\mathbf{A}\tau}\)</span> 를 따라 구간 끝으로 옮겨짐 → 0강 공분산 전파로 <span class="math inline">\(e^{\mathbf{A}\tau}\mathbf{G}q_c\mathbf{G}^\mathsf{T}e^{\mathbf{A}^\mathsf{T}\tau}d\tau\)</span></li>
+<li>조각마다 잡음이 독립(백색잡음)이므로 공분산을 모두 더하면 됨 → 적분</li>
+</ul>
+<p>※ 등속 모델: <span class="math inline">\(e^{\mathbf{A}\tau}\mathbf{G} = [\tau \;\; 1]^\mathsf{T}\)</span> 이므로 피적분 함수는 <span class="math inline">\(q_c\begin{bmatrix} \tau^2 &amp; \tau \\ \tau &amp; 1 \end{bmatrix}\)</span>, 이를 0부터 <span class="math inline">\(\Delta t\)</span> 까지 적분</p>
+<p>※ 구간이 끝나기 직전에 들어온 잡음(<span class="math inline">\(\tau \approx 0\)</span>)은 속도에는 바로 영향을 주지만, 위치로 옮겨질 시간이 없어 위치 분산에는 거의 기여하지 않음</p>
+</details>
+</div>
+<div class="note-box">
+<details>
+<summary>
+<b>[참고] 이산 백색잡음 가속도 모델</b>
+</summary>
+<ul>
+<li>연속시간 잡음 대신, 한 구간 동안 가속도가 일정한 값 <span class="math inline">\(a_{k-1}\)</span> (분산 <span class="math inline">\(\sigma_a^2\)</span>) 이라고 가정하는 모델</li>
+</ul>
+<p><span class="math display">\[
+\mathbf{Q} = \sigma_a^2 \begin{bmatrix} \Delta t^4/4 &amp; \Delta t^3/2 \\ \Delta t^3/2 &amp; \Delta t^2 \end{bmatrix}
+\]</span></p>
+<ul>
+<li>식이 간단하지만, 같은 시간을 짧은 구간 여러 번으로 나누어 예측하면 한 번에 예측한 결과와 달라짐</li>
+<li><a href="#eq-Q" class="quarto-xref">Eq.&nbsp;3</a> 의 모델은 나누어 예측해도 결과가 같음 (정리 문제 [사고] 참고)</li>
+</ul>
+</details>
+</div>
+</section>
+<section id="공분산-예측-covariance-prediction" class="level2" data-number="5">
+<h2 data-number="5" class="anchored" data-anchor-id="공분산-예측-covariance-prediction"><span class="header-section-number">5</span> 공분산 예측 (covariance prediction)</h2>
+<ul>
+<li>상태 예측: 과정 잡음은 기댓값 0이라 빠짐 → <span class="math inline">\(\hat{\mathbf{x}}_k^- = \mathbf{F}\hat{\mathbf{x}}_{k-1}^+\)</span></li>
+<li>예측 오차: <span class="math inline">\(\mathbf{e}_k^- = \mathbf{F}\mathbf{e}_{k-1}^+ + \mathbf{w}_{k-1}\)</span></li>
+<li>이전 추정 오차와 새 과정 잡음은 독립 → 공분산이 더해짐 (<a href="#eq-P-pred" class="quarto-xref">Eq.&nbsp;4</a>)</li>
+</ul>
+<p><span id="eq-P-pred"><span class="math display">\[
+\mathbf{P}_k^- = \mathbf{F}\mathbf{P}_{k-1}^+\mathbf{F}^\mathsf{T} + \mathbf{Q}
+\tag{4}\]</span></span></p>
+<ul>
+<li><p><span class="math inline">\(\mathbf{F}\mathbf{P}_{k-1}^+\mathbf{F}^\mathsf{T}\)</span>: 0강 공분산 전파에서 <span class="math inline">\(\mathbf{A} = \mathbf{F}\)</span>, <span class="math inline">\(\boldsymbol{\Sigma} = \mathbf{P}_{k-1}^+\)</span> 로 둔 것 → 이전 추정 오차가 모델을 따라 옮겨온 것</p></li>
+<li><p><span class="math inline">\(\mathbf{Q}\)</span>: 그동안 모델 밖에서 쌓인 불확실성</p></li>
+<li><p>2강 <span class="math inline">\(P_k^- = a^2P_{k-1}^+ + q\)</span> 의 행렬 형태</p></li>
+<li><p>예: <span class="math inline">\(\mathbf{P}_{k-1}^+ = \mathrm{diag}(4, 1)\)</span> (위치·속도 오차가 처음엔 상관 없음), <span class="math inline">\(\Delta t = 1\)</span> s, <span class="math inline">\(q_c = 0.1\)</span> m²/s³</p></li>
+</ul>
+<p><span class="math display">\[
+\mathbf{F}\mathbf{P}_{k-1}^+\mathbf{F}^\mathsf{T} = \begin{bmatrix} 5 &amp; 1 \\ 1 &amp; 1 \end{bmatrix},
+\quad
+\mathbf{Q} = \begin{bmatrix} 0.0333 &amp; 0.05 \\ 0.05 &amp; 0.1 \end{bmatrix},
+\quad
+\mathbf{P}_k^- = \begin{bmatrix} 5.0333 &amp; 1.05 \\ 1.05 &amp; 1.1 \end{bmatrix}
+\]</span></p>
+<ul>
+<li><p>비대각 1.05의 두 출처</p>
+<ul>
+<li>1: 이전 속도 오차(분산 1)가 <span class="math inline">\(\mathbf{F}\)</span> 의 <span class="math inline">\(\Delta t\)</span> 를 통해 위치 오차에 섞임</li>
+<li>0.05: 같은 가속도 잡음이 위치와 속도에 함께 쌓임</li>
+</ul></li>
+<li><p>위치 분산 4 → 5.0333: 속도 오차가 위치로 옮겨 온 1 + 과정 잡음 0.0333</p></li>
+<li><p>아래에서 <span class="math inline">\(\Delta t\)</span> 와 <span class="math inline">\(q_c\)</span> 를 바꿔 보며 공분산 타원의 변화 확인 (<span class="math inline">\(\mathbf{P}_{k-1}^+ = \mathrm{diag}(4, 1)\)</span>)</p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb1" data-startfrom="212" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 211;"><span id="cb1-212"><a href="#cb1-212" aria-hidden="true" tabindex="-1"></a>viewof dt <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="fl">0.1</span><span class="op">,</span> <span class="dv">3</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="dv">1</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="fl">0.1</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"예측 간격 Δt [s]"</span>})</span>
+<span id="cb1-213"><a href="#cb1-213" aria-hidden="true" tabindex="-1"></a>viewof qc <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">0</span><span class="op">,</span> <span class="dv">2</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="fl">0.1</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="fl">0.05</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"잡음 세기 q_c [m²/s³]"</span>})</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-1" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-2" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb2" data-startfrom="218" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 217;"><span id="cb2-218"><a href="#cb2-218" aria-hidden="true" tabindex="-1"></a>P0m <span class="op">=</span> [[<span class="dv">4</span><span class="op">,</span> <span class="dv">0</span>]<span class="op">,</span> [<span class="dv">0</span><span class="op">,</span> <span class="dv">1</span>]]</span>
+<span id="cb2-219"><a href="#cb2-219" aria-hidden="true" tabindex="-1"></a>FPF <span class="op">=</span> [[<span class="dv">4</span> <span class="op">+</span> dt <span class="op">*</span> dt <span class="op">*</span> <span class="dv">1</span><span class="op">,</span> dt <span class="op">*</span> <span class="dv">1</span>]<span class="op">,</span> [dt <span class="op">*</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">1</span>]]</span>
+<span id="cb2-220"><a href="#cb2-220" aria-hidden="true" tabindex="-1"></a>Qm <span class="op">=</span> [[qc <span class="op">*</span> dt <span class="op">**</span> <span class="dv">3</span> <span class="op">/</span> <span class="dv">3</span><span class="op">,</span> qc <span class="op">*</span> dt <span class="op">**</span> <span class="dv">2</span> <span class="op">/</span> <span class="dv">2</span>]<span class="op">,</span> [qc <span class="op">*</span> dt <span class="op">**</span> <span class="dv">2</span> <span class="op">/</span> <span class="dv">2</span><span class="op">,</span> qc <span class="op">*</span> dt]]</span>
+<span id="cb2-221"><a href="#cb2-221" aria-hidden="true" tabindex="-1"></a>Pmn <span class="op">=</span> [[FPF[<span class="dv">0</span>][<span class="dv">0</span>] <span class="op">+</span> Qm[<span class="dv">0</span>][<span class="dv">0</span>]<span class="op">,</span> FPF[<span class="dv">0</span>][<span class="dv">1</span>] <span class="op">+</span> Qm[<span class="dv">0</span>][<span class="dv">1</span>]]<span class="op">,</span> [FPF[<span class="dv">1</span>][<span class="dv">0</span>] <span class="op">+</span> Qm[<span class="dv">1</span>][<span class="dv">0</span>]<span class="op">,</span> FPF[<span class="dv">1</span>][<span class="dv">1</span>] <span class="op">+</span> Qm[<span class="dv">1</span>][<span class="dv">1</span>]]]</span>
+<span id="cb2-222"><a href="#cb2-222" aria-hidden="true" tabindex="-1"></a>ellipse <span class="op">=</span> (M<span class="op">,</span> name) <span class="kw">=&gt;</span> {</span>
+<span id="cb2-223"><a href="#cb2-223" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> l11 <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">sqrt</span>(M[<span class="dv">0</span>][<span class="dv">0</span>])<span class="op">,</span> l21 <span class="op">=</span> M[<span class="dv">1</span>][<span class="dv">0</span>] <span class="op">/</span> l11<span class="op">,</span> l22 <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">sqrt</span>(M[<span class="dv">1</span>][<span class="dv">1</span>] <span class="op">-</span> l21 <span class="op">*</span> l21)<span class="op">;</span></span>
+<span id="cb2-224"><a href="#cb2-224" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> d3<span class="op">.</span><span class="fu">range</span>(<span class="dv">0</span><span class="op">,</span> <span class="dv">2</span> <span class="op">*</span> <span class="bu">Math</span><span class="op">.</span><span class="cn">PI</span> <span class="op">+</span> <span class="fl">0.01</span><span class="op">,</span> <span class="fl">0.05</span>)<span class="op">.</span><span class="fu">map</span>(t <span class="kw">=&gt;</span> {</span>
+<span id="cb2-225"><a href="#cb2-225" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> c <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">cos</span>(t)<span class="op">,</span> s <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">sin</span>(t)<span class="op">;</span></span>
+<span id="cb2-226"><a href="#cb2-226" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {<span class="dt">x</span><span class="op">:</span> l11 <span class="op">*</span> c<span class="op">,</span> <span class="dt">y</span><span class="op">:</span> l21 <span class="op">*</span> c <span class="op">+</span> l22 <span class="op">*</span> s<span class="op">,</span> name}<span class="op">;</span></span>
+<span id="cb2-227"><a href="#cb2-227" aria-hidden="true" tabindex="-1"></a>  })<span class="op">;</span></span>
+<span id="cb2-228"><a href="#cb2-228" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-229"><a href="#cb2-229" aria-hidden="true" tabindex="-1"></a>ell <span class="op">=</span> [<span class="op">...</span><span class="fu">ellipse</span>(P0m<span class="op">,</span> <span class="st">"P⁺"</span>)<span class="op">,</span> <span class="op">...</span><span class="fu">ellipse</span>(FPF<span class="op">,</span> <span class="st">"FP⁺Fᵀ"</span>)<span class="op">,</span> <span class="op">...</span><span class="fu">ellipse</span>(Pmn<span class="op">,</span> <span class="st">"P⁻"</span>)]</span>
+<span id="cb2-230"><a href="#cb2-230" aria-hidden="true" tabindex="-1"></a>fmt <span class="op">=</span> v <span class="kw">=&gt;</span> v<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">3</span>)</span>
+<span id="cb2-231"><a href="#cb2-231" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-232"><a href="#cb2-232" aria-hidden="true" tabindex="-1"></a><span class="fu">html</span><span class="vs">`&lt;p&gt;P⁻ = [[</span><span class="sc">${</span><span class="fu">fmt</span>(Pmn[<span class="dv">0</span>][<span class="dv">0</span>])<span class="sc">}</span><span class="vs">, </span><span class="sc">${</span><span class="fu">fmt</span>(Pmn[<span class="dv">0</span>][<span class="dv">1</span>])<span class="sc">}</span><span class="vs">], [</span><span class="sc">${</span><span class="fu">fmt</span>(Pmn[<span class="dv">1</span>][<span class="dv">0</span>])<span class="sc">}</span><span class="vs">, </span><span class="sc">${</span><span class="fu">fmt</span>(Pmn[<span class="dv">1</span>][<span class="dv">1</span>])<span class="sc">}</span><span class="vs">]], &amp;nbsp;</span></span>
+<span id="cb2-233"><a href="#cb2-233" aria-hidden="true" tabindex="-1"></a><span class="vs">상관계수 ρ = &lt;b&gt;</span><span class="sc">${</span>(Pmn[<span class="dv">0</span>][<span class="dv">1</span>] <span class="op">/</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">sqrt</span>(Pmn[<span class="dv">0</span>][<span class="dv">0</span>] <span class="op">*</span> Pmn[<span class="dv">1</span>][<span class="dv">1</span>]))<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">3</span>)<span class="sc">}</span><span class="vs">&lt;/b&gt;&lt;/p&gt;</span></span>
+<span id="cb2-234"><a href="#cb2-234" aria-hidden="true" tabindex="-1"></a><span class="vs">&lt;p style="font-size: 0.9em; margin-bottom: 0"&gt;</span></span>
+<span id="cb2-235"><a href="#cb2-235" aria-hidden="true" tabindex="-1"></a><span class="vs">  &lt;svg width="28" height="10"&gt;&lt;line x1="0" y1="5" x2="28" y2="5" stroke="gray" stroke-width="2"/&gt;&lt;/svg&gt; P⁺ (이전 사후)</span></span>
+<span id="cb2-236"><a href="#cb2-236" aria-hidden="true" tabindex="-1"></a><span class="vs">  &amp;nbsp;&amp;nbsp;</span></span>
+<span id="cb2-237"><a href="#cb2-237" aria-hidden="true" tabindex="-1"></a><span class="vs">  &lt;svg width="28" height="10"&gt;&lt;line x1="0" y1="5" x2="28" y2="5" stroke="steelblue" stroke-width="2" stroke-dasharray="5,4"/&gt;&lt;/svg&gt; FP⁺Fᵀ (전파만)</span></span>
+<span id="cb2-238"><a href="#cb2-238" aria-hidden="true" tabindex="-1"></a><span class="vs">  &amp;nbsp;&amp;nbsp;</span></span>
+<span id="cb2-239"><a href="#cb2-239" aria-hidden="true" tabindex="-1"></a><span class="vs">  &lt;svg width="28" height="10"&gt;&lt;line x1="0" y1="5" x2="28" y2="5" stroke="orangered" stroke-width="2"/&gt;&lt;/svg&gt; P⁻ (전파 + Q)</span></span>
+<span id="cb2-240"><a href="#cb2-240" aria-hidden="true" tabindex="-1"></a><span class="vs">&lt;/p&gt;`</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-2-1" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-2-2" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-2-3" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-2-4" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-2-5" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-2-6" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-2-7" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-2-8" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb3" data-startfrom="244" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 243;"><span id="cb3-244"><a href="#cb3-244" aria-hidden="true" tabindex="-1"></a>Plot<span class="op">.</span><span class="fu">plot</span>({</span>
+<span id="cb3-245"><a href="#cb3-245" aria-hidden="true" tabindex="-1"></a>  <span class="dt">width</span><span class="op">:</span> <span class="dv">480</span><span class="op">,</span> <span class="dt">height</span><span class="op">:</span> <span class="dv">360</span><span class="op">,</span></span>
+<span id="cb3-246"><a href="#cb3-246" aria-hidden="true" tabindex="-1"></a>  <span class="dt">x</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"위치 오차 [m]"</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="op">-</span><span class="dv">6</span><span class="op">,</span> <span class="dv">6</span>]}<span class="op">,</span></span>
+<span id="cb3-247"><a href="#cb3-247" aria-hidden="true" tabindex="-1"></a>  <span class="dt">y</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"속도 오차 [m/s]"</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="op">-</span><span class="dv">3</span><span class="op">,</span> <span class="dv">3</span>]}<span class="op">,</span></span>
+<span id="cb3-248"><a href="#cb3-248" aria-hidden="true" tabindex="-1"></a>  <span class="dt">grid</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
+<span id="cb3-249"><a href="#cb3-249" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marks</span><span class="op">:</span> [</span>
+<span id="cb3-250"><a href="#cb3-250" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">line</span>(ell<span class="op">.</span><span class="fu">filter</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">name</span> <span class="op">===</span> <span class="st">"P⁺"</span>)<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"x"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"y"</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> <span class="st">"gray"</span><span class="op">,</span> <span class="dt">strokeWidth</span><span class="op">:</span> <span class="dv">2</span>})<span class="op">,</span></span>
+<span id="cb3-251"><a href="#cb3-251" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">line</span>(ell<span class="op">.</span><span class="fu">filter</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">name</span> <span class="op">===</span> <span class="st">"FP⁺Fᵀ"</span>)<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"x"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"y"</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> <span class="st">"steelblue"</span><span class="op">,</span> <span class="dt">strokeWidth</span><span class="op">:</span> <span class="dv">2</span><span class="op">,</span> <span class="dt">strokeDasharray</span><span class="op">:</span> <span class="st">"5,4"</span>})<span class="op">,</span></span>
+<span id="cb3-252"><a href="#cb3-252" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">line</span>(ell<span class="op">.</span><span class="fu">filter</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">name</span> <span class="op">===</span> <span class="st">"P⁻"</span>)<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"x"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"y"</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> <span class="st">"orangered"</span><span class="op">,</span> <span class="dt">strokeWidth</span><span class="op">:</span> <span class="dv">2</span>})</span>
+<span id="cb3-253"><a href="#cb3-253" aria-hidden="true" tabindex="-1"></a>  ]</span>
+<span id="cb3-254"><a href="#cb3-254" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-3" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+<ul>
+<li><p>타원: 각 공분산의 1σ 범위</p></li>
+<li><p><span class="math inline">\(\mathbf{F}\)</span> 를 거치면 타원이 기울어짐 → 위치 오차와 속도 오차 사이에 양의 공분산이 생김</p></li>
+<li><p><span class="math inline">\(\Delta t\)</span> 가 길수록 더 많이 기울고 커짐, <span class="math inline">\(q_c\)</span> 는 여기에 불확실성을 더함</p></li>
+<li><p>선형 모델에서는 <span class="math inline">\(\mathbf{P}\)</span> 를 전파할 때 추정값 <span class="math inline">\(\hat{\mathbf{x}}\)</span> 가 필요 없음</p>
+<p><span class="sub-note">※ 9강 EKF에서는 <span class="math inline">\(\mathbf{F}\)</span> 를 추정값에서 계산하므로 <span class="math inline">\(\mathbf{P}\)</span> 도 추정값에 따라 달라짐</span></p></li>
+</ul>
+</section>
+<section id="측정-모델-measurement-model-mathbfh-mathbfr" class="level2" data-number="6">
+<h2 data-number="6" class="anchored" data-anchor-id="측정-모델-measurement-model-mathbfh-mathbfr"><span class="header-section-number">6</span> 측정 모델 (measurement model, <span class="math inline">\(\mathbf{H}\)</span>, <span class="math inline">\(\mathbf{R}\)</span>)</h2>
+<ul>
+<li>1강과 같은 형태: <span class="math inline">\(\mathbf{z}_k = \mathbf{H}\mathbf{x}_k + \mathbf{v}_k\)</span>, <span class="math inline">\(\mathbf{R} = E[\mathbf{v}_k\mathbf{v}_k^\mathsf{T}]\)</span></li>
+<li><span class="math inline">\(\mathbf{H}\)</span> 의 크기: 행 = 그 시점의 측정 개수, 열 = 상태 개수</li>
+<li>등속 모델의 예</li>
+</ul>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>측정</th>
+<th><span class="math inline">\(\mathbf{H}\)</span></th>
+<th><span class="math inline">\(\mathbf{R}\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>위치만</td>
+<td><span class="math inline">\(\begin{bmatrix} 1 &amp; 0 \end{bmatrix}\)</span></td>
+<td><span class="math inline">\(\sigma_p^2\)</span></td>
+</tr>
+<tr class="even">
+<td>위치와 속도</td>
+<td><span class="math inline">\(\begin{bmatrix} 1 &amp; 0 \\ 0 &amp; 1 \end{bmatrix}\)</span></td>
+<td><span class="math inline">\(\begin{bmatrix} \sigma_p^2 &amp; 0 \\ 0 &amp; \sigma_v^2 \end{bmatrix}\)</span></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>측정 센서를 추가하면 <span class="math inline">\(\mathbf{H}\)</span> 에 행이 추가됨 (상태는 그대로)</li>
+</ul>
+</section>
+<section id="gnss-예-수신기-시계-모델" class="level2" data-number="7">
+<h2 data-number="7" class="anchored" data-anchor-id="gnss-예-수신기-시계-모델"><span class="header-section-number">7</span> GNSS 예: 수신기 시계 모델</h2>
+<ul>
+<li>GNSS 수신기 시계는 위성 시각과 어긋남 → 시계 바이어스 <span class="math inline">\(b\)</span> (거리 단위, m) 를 추정해야 함</li>
+<li>시계 바이어스는 일정한 비율(드리프트 <span class="math inline">\(d\)</span>)로 변하면서 불규칙하게 흔들림 → 등속 모델과 같은 구조</li>
+</ul>
+<p><span class="math display">\[
+\mathbf{x} = \begin{bmatrix} b \\ d \end{bmatrix},
+\qquad
+\mathbf{F} = \begin{bmatrix} 1 &amp; \Delta t \\ 0 &amp; 1 \end{bmatrix},
+\qquad
+\mathbf{Q} = \begin{bmatrix} q_b\Delta t + q_d\Delta t^3/3 &amp; q_d\Delta t^2/2 \\ q_d\Delta t^2/2 &amp; q_d\Delta t \end{bmatrix}
+\]</span></p>
+<ul>
+<li><span class="math inline">\(q_b\)</span>: 바이어스에 직접 들어가는 잡음의 세기, <span class="math inline">\(q_d\)</span>: 드리프트에 들어가는 잡음의 세기</li>
+<li>두 잡음이 독립이라 각각의 <span class="math inline">\(\mathbf{Q}\)</span> 를 더한 형태 (<span class="math inline">\(q_b\)</span> 쪽은 <span class="math inline">\(\mathbf{G} = [1 \;\; 0]^\mathsf{T}\)</span>)</li>
+<li>값은 시계(발진기)의 안정도 특성에서 정함</li>
+</ul>
+<p><span class="bullet-note">※ GNSS 의사거리 측위에서는 위치·속도 상태에 이 두 상태를 붙여 함께 추정 (기말 프로젝트)</span></p>
+</section>
+<section id="강의-정리" class="level2" data-number="8">
+<h2 data-number="8" class="anchored" data-anchor-id="강의-정리"><span class="header-section-number">8</span> 강의 정리</h2>
+<div class="tight-list">
+<ul>
+<li><p>상태공간 모델: <span class="math inline">\(\mathbf{x}_k = \mathbf{F}\mathbf{x}_{k-1} + \mathbf{w}_{k-1}\)</span>, <span class="math inline">\(\mathbf{z}_k = \mathbf{H}\mathbf{x}_k + \mathbf{v}_k\)</span></p></li>
+<li><p>이산화</p>
+<ul>
+<li><span class="math inline">\(\mathbf{F} = e^{\mathbf{A}\Delta t}\)</span> (<a href="#eq-F" class="quarto-xref">Eq.&nbsp;2</a>): 등속 모델은 <span class="math inline">\(\mathbf{A}^2 = \mathbf{0}\)</span> 이라 1차에서 정확</li>
+<li><span class="math inline">\(\mathbf{Q}\)</span> (<a href="#eq-Q" class="quarto-xref">Eq.&nbsp;3</a>): 잡음 세기 <span class="math inline">\(q_c\)</span> 가 <span class="math inline">\(\Delta t\)</span> 동안 쌓이고 <span class="math inline">\(e^{\mathbf{A}\tau}\)</span> 로 옮겨진 결과</li>
+</ul></li>
+<li><p>공분산 예측 (<a href="#eq-P-pred" class="quarto-xref">Eq.&nbsp;4</a>): <span class="math inline">\(\mathbf{P}^- = \mathbf{F}\mathbf{P}^+\mathbf{F}^\mathsf{T} + \mathbf{Q}\)</span></p>
+<p><span class="sub-note">※ 비대각(상관)은 <span class="math inline">\(\mathbf{F}\)</span> 를 통한 전파와 <span class="math inline">\(\mathbf{Q}\)</span> 두 곳에서 생김</span></p></li>
+<li><p>측정 행렬 <span class="math inline">\(\mathbf{H}\)</span>: 행 = 측정 개수, 열 = 상태 개수</p></li>
+</ul>
+</div>
+<div class="note-emph">
+<p><strong>다음 강의와의 연결: 4강에서 이 모델로 칼만 필터 5단계(상태 예측, 공분산 예측, 칼만 이득, 상태 갱신, 공분산 갱신)를 행렬로 계산</strong></p>
+</div>
+</section>
+<section id="정리-문제" class="level2" data-number="9">
+<h2 data-number="9" class="anchored" data-anchor-id="정리-문제"><span class="header-section-number">9</span> 정리 문제</h2>
+<section id="이해-과정-잡음이-없는데도-생기는-공분산" class="level3" data-number="9.1">
+<h3 data-number="9.1" class="anchored" data-anchor-id="이해-과정-잡음이-없는데도-생기는-공분산"><span class="header-section-number">9.1</span> [이해] 과정 잡음이 없는데도 생기는 공분산</h3>
+<p>등속 모델에서 이전 사후 공분산이 <span class="math inline">\(\mathbf{P}_{k-1}^+ = \mathrm{diag}(4, 1)\)</span> 로 위치 오차와 속도 오차 사이에 공분산이 없습니다. 과정 잡음이 없다고 가정(<span class="math inline">\(\mathbf{Q} = \mathbf{0}\)</span>)하고 <span class="math inline">\(\Delta t = 1\)</span> s 로 예측했더니 <span class="math inline">\(\mathbf{P}_k^-\)</span> 의 비대각 성분이 1이 되었습니다. 과정 잡음이 없는데 공분산은 어디서 생겼을까요? 그리고 이 공분산이 양수라는 것은 무엇을 뜻할까요?</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">노트</span>정답 보기
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>이전 속도 추정값의 오차</strong>가 <span class="math inline">\(\mathbf{F}\)</span> 를 통해 위치 오차로 옮겨졌기 때문입니다.</p>
+<ul>
+<li>예측 위치는 <span class="math inline">\(\hat{p}_k^- = \hat{p}_{k-1}^+ + \hat{v}_{k-1}^+\Delta t\)</span> 로 계산하므로, 속도 추정값이 틀린 만큼 예측 위치도 틀립니다.</li>
+<li>그래서 예측 위치의 오차에는 속도 오차가 섞여 있고, 두 오차는 함께 움직입니다. 이것이 공분산입니다.</li>
+<li>이 공분산은 모델이 틀려서 생긴 것이 아니라, 이전 <strong>추정값</strong>에 이미 있던 오차(<span class="math inline">\(\mathbf{P}_{k-1}^+\)</span>)를 모델(<span class="math inline">\(\mathbf{F}\)</span>)이 아는 방식으로 옮긴 결과입니다. 모델 밖 불확실성인 <span class="math inline">\(\mathbf{Q}\)</span> 와는 출처가 다릅니다.</li>
+</ul>
+<p>양수라는 것은 두 오차가 같은 방향으로 벗어나는 경우가 많다는 뜻입니다.</p>
+<ul>
+<li>속도를 실제보다 작게 추정했다면(속도 오차 &gt; 0, 오차 = 참값 − 추정값), 예측 위치도 실제보다 덜 나아가 작게 추정됩니다(위치 오차 &gt; 0).</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+<section id="사고-한-번에-예측하기와-나누어-예측하기" class="level3" data-number="9.2">
+<h3 data-number="9.2" class="anchored" data-anchor-id="사고-한-번에-예측하기와-나누어-예측하기"><span class="header-section-number">9.2</span> [사고] 한 번에 예측하기와 나누어 예측하기</h3>
+<p>등속 모델에서 측정 없이 2초 뒤를 예측하려고 합니다. 방법 A는 <span class="math inline">\(\Delta t = 2\)</span> s 로 한 번 예측하고, 방법 B는 <span class="math inline">\(\Delta t = 1\)</span> s 로 두 번 예측합니다. <span class="math inline">\(\mathbf{Q}\)</span> 는 <a href="#eq-Q" class="quarto-xref">Eq.&nbsp;3</a> 로 계산합니다. 두 방법의 <span class="math inline">\(\mathbf{P}^-\)</span> 는 같을까요? 다르다면 어느 쪽이 맞을까요?</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">노트</span>정답 보기
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>두 방법의 <span class="math inline">\(\mathbf{P}^-\)</span> 는 <strong>같습니다</strong>.</p>
+<ul>
+<li><a href="#eq-Q" class="quarto-xref">Eq.&nbsp;3</a> 는 연속시간 모델을 정확히 적분한 결과입니다. 2초 동안 쌓이는 잡음은, 앞 1초 동안 쌓인 잡음을 뒤 1초 동안 <span class="math inline">\(\mathbf{F}\)</span> 로 옮긴 것과 뒤 1초 동안 새로 쌓인 잡음의 합과 같습니다.</li>
+<li><span class="math inline">\(q_c = 1\)</span> 로 확인하면 다음과 같습니다.</li>
+</ul>
+<p><span class="math display">\[
+\mathbf{Q}(2) = \begin{bmatrix} 8/3 &amp; 2 \\ 2 &amp; 2 \end{bmatrix},
+\qquad
+\mathbf{F}(1)\mathbf{Q}(1)\mathbf{F}(1)^\mathsf{T} + \mathbf{Q}(1)
+= \begin{bmatrix} 7/3 &amp; 3/2 \\ 3/2 &amp; 1 \end{bmatrix} + \begin{bmatrix} 1/3 &amp; 1/2 \\ 1/2 &amp; 1 \end{bmatrix}
+= \begin{bmatrix} 8/3 &amp; 2 \\ 2 &amp; 2 \end{bmatrix}
+\]</span></p>
+<ul>
+<li><span class="math inline">\(\mathbf{F}(2) = \mathbf{F}(1)\mathbf{F}(1)\)</span> 도 성립하므로, <span class="math inline">\(\mathbf{P}^+\)</span> 를 전파하는 부분도 같습니다.</li>
+</ul>
+<p>예측 간격을 어떻게 나누어도 결과가 같다는 것은, 측정 간격이 바뀌거나 측정이 빠진 시점이 있어도 같은 모델로 일관되게 예측할 수 있다는 뜻입니다.</p>
+<ul>
+<li>[참고] 상자의 이산 백색잡음 가속도 모델은 이 성질이 없습니다. 같은 2초를 나누는 방법에 따라 <span class="math inline">\(\mathbf{P}^-\)</span> 가 달라집니다.</li>
+</ul>
+</div>
+</div>
+</div>
+
+
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W119
+</script>
+<div id="exercise-loading-indicator" class="exercise-loading-indicator d-none d-flex align-items-center gap-2">
+<div id="exercise-loading-status" class="d-flex gap-2">
+
+</div>
+<div class="spinner-grow spinner-grow-sm">
+
+</div>
+</div>
+<script type="vfs-file">
+W10=
+</script>
+</section>
+</section>
+
+</main> <!-- /main -->
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W3sibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6InZpZXdvZiBkdCA9IElucHV0cy5yYW5nZShbMC4xLCAzXSwge3ZhbHVlOiAxLCBzdGVwOiAwLjEsIGxhYmVsOiBcIuyYiOy4oSDqsITqsqkgzpR0IFtzXVwifSlcbnZpZXdvZiBxYyA9IElucHV0cy5yYW5nZShbMCwgMl0sIHt2YWx1ZTogMC4xLCBzdGVwOiAwLjA1LCBsYWJlbDogXCLsnqHsnYwg7IS46riwIHFfYyBbbcKyL3PCs11cIn0pXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJjZWxsTmFtZSI6Im9qcy1jZWxsLTIiLCJpbmxpbmUiOmZhbHNlLCJzb3VyY2UiOiJQMG0gPSBbWzQsIDBdLCBbMCwgMV1dXG5GUEYgPSBbWzQgKyBkdCAqIGR0ICogMSwgZHQgKiAxXSwgW2R0ICogMSwgMV1dXG5RbSA9IFtbcWMgKiBkdCAqKiAzIC8gMywgcWMgKiBkdCAqKiAyIC8gMl0sIFtxYyAqIGR0ICoqIDIgLyAyLCBxYyAqIGR0XV1cblBtbiA9IFtbRlBGWzBdWzBdICsgUW1bMF1bMF0sIEZQRlswXVsxXSArIFFtWzBdWzFdXSwgW0ZQRlsxXVswXSArIFFtWzFdWzBdLCBGUEZbMV1bMV0gKyBRbVsxXVsxXV1dXG5lbGxpcHNlID0gKE0sIG5hbWUpID0+IHtcbiAgY29uc3QgbDExID0gTWF0aC5zcXJ0KE1bMF1bMF0pLCBsMjEgPSBNWzFdWzBdIC8gbDExLCBsMjIgPSBNYXRoLnNxcnQoTVsxXVsxXSAtIGwyMSAqIGwyMSk7XG4gIHJldHVybiBkMy5yYW5nZSgwLCAyICogTWF0aC5QSSArIDAuMDEsIDAuMDUpLm1hcCh0ID0+IHtcbiAgICBjb25zdCBjID0gTWF0aC5jb3ModCksIHMgPSBNYXRoLnNpbih0KTtcbiAgICByZXR1cm4ge3g6IGwxMSAqIGMsIHk6IGwyMSAqIGMgKyBsMjIgKiBzLCBuYW1lfTtcbiAgfSk7XG59XG5lbGwgPSBbLi4uZWxsaXBzZShQMG0sIFwiUOKBulwiKSwgLi4uZWxsaXBzZShGUEYsIFwiRlDigbpG4bWAXCIpLCAuLi5lbGxpcHNlKFBtbiwgXCJQ4oG7XCIpXVxuZm10ID0gdiA9PiB2LnRvRml4ZWQoMylcblxuaHRtbGA8cD5Q4oG7ID0gW1ske2ZtdChQbW5bMF1bMF0pfSwgJHtmbXQoUG1uWzBdWzFdKX1dLCBbJHtmbXQoUG1uWzFdWzBdKX0sICR7Zm10KFBtblsxXVsxXSl9XV0sICZuYnNwO1xu7IOB6rSA6rOE7IiYIM+BID0gPGI+JHsoUG1uWzBdWzFdIC8gTWF0aC5zcXJ0KFBtblswXVswXSAqIFBtblsxXVsxXSkpLnRvRml4ZWQoMyl9PC9iPjwvcD5cbjxwIHN0eWxlPVwiZm9udC1zaXplOiAwLjllbTsgbWFyZ2luLWJvdHRvbTogMFwiPlxuICA8c3ZnIHdpZHRoPVwiMjhcIiBoZWlnaHQ9XCIxMFwiPjxsaW5lIHgxPVwiMFwiIHkxPVwiNVwiIHgyPVwiMjhcIiB5Mj1cIjVcIiBzdHJva2U9XCJncmF5XCIgc3Ryb2tlLXdpZHRoPVwiMlwiLz48L3N2Zz4gUOKBuiAo7J207KCEIOyCrO2bhClcbiAgJm5ic3A7Jm5ic3A7XG4gIDxzdmcgd2lkdGg9XCIyOFwiIGhlaWdodD1cIjEwXCI+PGxpbmUgeDE9XCIwXCIgeTE9XCI1XCIgeDI9XCIyOFwiIHkyPVwiNVwiIHN0cm9rZT1cInN0ZWVsYmx1ZVwiIHN0cm9rZS13aWR0aD1cIjJcIiBzdHJva2UtZGFzaGFycmF5PVwiNSw0XCIvPjwvc3ZnPiBGUOKBukbhtYAgKOyghO2MjOunjClcbiAgJm5ic3A7Jm5ic3A7XG4gIDxzdmcgd2lkdGg9XCIyOFwiIGhlaWdodD1cIjEwXCI+PGxpbmUgeDE9XCIwXCIgeTE9XCI1XCIgeDI9XCIyOFwiIHkyPVwiNVwiIHN0cm9rZT1cIm9yYW5nZXJlZFwiIHN0cm9rZS13aWR0aD1cIjJcIi8+PC9zdmc+IFDigbsgKOyghO2MjCArIFEpXG48L3A+YFxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiY2VsbE5hbWUiOiJvanMtY2VsbC0zIiwiaW5saW5lIjpmYWxzZSwic291cmNlIjoiUGxvdC5wbG90KHtcbiAgd2lkdGg6IDQ4MCwgaGVpZ2h0OiAzNjAsXG4gIHg6IHtsYWJlbDogXCLsnITsuZgg7Jik7LCoIFttXVwiLCBkb21haW46IFstNiwgNl19LFxuICB5OiB7bGFiZWw6IFwi7IaN64+EIOyYpOywqCBbbS9zXVwiLCBkb21haW46IFstMywgM119LFxuICBncmlkOiB0cnVlLFxuICBtYXJrczogW1xuICAgIFBsb3QubGluZShlbGwuZmlsdGVyKGQgPT4gZC5uYW1lID09PSBcIlDigbpcIiksIHt4OiBcInhcIiwgeTogXCJ5XCIsIHN0cm9rZTogXCJncmF5XCIsIHN0cm9rZVdpZHRoOiAyfSksXG4gICAgUGxvdC5saW5lKGVsbC5maWx0ZXIoZCA9PiBkLm5hbWUgPT09IFwiRlDigbpG4bWAXCIpLCB7eDogXCJ4XCIsIHk6IFwieVwiLCBzdHJva2U6IFwic3RlZWxibHVlXCIsIHN0cm9rZVdpZHRoOiAyLCBzdHJva2VEYXNoYXJyYXk6IFwiNSw0XCJ9KSxcbiAgICBQbG90LmxpbmUoZWxsLmZpbHRlcihkID0+IGQubmFtZSA9PT0gXCJQ4oG7XCIpLCB7eDogXCJ4XCIsIHk6IFwieVwiLCBzdHJva2U6IFwib3JhbmdlcmVkXCIsIHN0cm9rZVdpZHRoOiAyfSlcbiAgXVxufSlcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoic2hpbnlJbnB1dCgnZHQnKSJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoic2hpbnlJbnB1dCgncWMnKSJ9XX0=
+</script>
+<script type="module">
+if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
+window._ojs.paths.runtimeToDoc = "../../lectures";
+window._ojs.paths.runtimeToRoot = "../..";
+window._ojs.paths.docToRoot = "..";
+window._ojs.selfContained = false;
+window._ojs.runtime.interpretFromScriptTags();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "다크 모드 전환");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "다크 모드 전환");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "복사완료!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "복사완료!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/shyun92-hub\.github\.io\/kalman-filter\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"스크롤 가능한 코드","output":"스크롤 가능한 출력"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>© 2026 Shyun92-HUB · Built with Quarto</p>
+<div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/Shyun92-HUB/kalman-filter/blob/main/lectures/03-state-space.qmd" class="toc-action"><i class="bi bi-github"></i>소스코드 보기</a></li></ul></div><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/Shyun92-HUB/kalman-filter/blob/main/lectures/03-state-space.qmd" class="toc-action"><i class="bi bi-github"></i>소스코드 보기</a></li></ul></div></div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

@@ -4,7 +4,19 @@ description: "기대값·분산, 공분산 행렬, 가우시안 분포"
 date: 2026-12-17
 categories: [이론]
 jupyter: python3
-format: live-html
+format:
+  live-html:                # 브라우저에서 Python 실행 (quarto-live). 사이트 공통 html 설정을 여기에도 적어야 함
+    theme:
+      light: cosmo
+      dark: darkly
+    css: ../styles.css
+    toc: true
+    toc-title: "목차"
+    html-math-method: mathjax
+    code-copy: true
+    code-overflow: wrap
+    highlight-style: github
+    fig-align: center
 pyodide:
   packages:
     - numpy
