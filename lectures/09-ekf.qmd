@@ -4,6 +4,23 @@ description: "비선형 모델의 선형화, 자코비안, 선형화 오차, GNS
 date: 2026-12-22
 categories: [이론]
 jupyter: python3
+format:
+  live-html:                # 브라우저에서 Python 실행 (quarto-live). 사이트 공통 html 설정을 여기에도 적어야 함
+    theme:
+      light: cosmo
+      dark: darkly
+    css: ../styles.css
+    toc: true
+    toc-title: "목차"
+    html-math-method: mathjax
+    code-copy: true
+    code-overflow: wrap
+    highlight-style: github
+    fig-align: center
+pyodide:
+  packages:
+    - numpy
+    - matplotlib
 ---
 
 ::: {.callout-tip icon=false}
@@ -309,3 +326,161 @@ GNSS 의사거리 EKF를 구현하면서 혁신을 $\mathbf{z} - h(\hat{\mathbf{
 GNSS에서는 위성이 하늘 전체에 흩어져 있고 지구 반대편의 해는 물리적으로 버릴 수 있어 이 문제가 거의 없지만, 위성 수가 적거나 배치가 나쁠 때는 같은 원리가 적용됩니다.
 
 :::
+
+## Python 코드로 직접 실행해보기 {.run-code}
+
+- 코드에서 값을 바꾸고 **Run Code** 를 누르면 브라우저에서 바로 실행됨
+- **Start Over** 를 누르면 코드가 처음 상태로 돌아감
+
+### 비선형 함수도 좁은 범위에서는 선형에 가깝다
+
+- 코드: 가우시안 표본 $x \sim \mathcal{N}(\mu, \sigma^2)$ 를 비선형 함수 $h(x) = x^2$ 에 통과시키고, $\mu$ 에서 선형화해 예측한 가우시안과 비교
+  - 선형화로 예측한 기댓값 $h(\mu)$, 표준편차 $|h'(\mu)|\,\sigma$
+- 출력
+  - `기댓값`, `표준편차`: 표본에서 구한 값과 선형화로 예측한 값
+  - 그림: 왼쪽 = 함수(검정)와 접선(빨강), $x$ 가 주로 퍼지는 범위 $\mu \pm 2\sigma$ (회색) / 오른쪽 = $h(x)$ 의 히스토그램(파랑)과 선형화로 예측한 가우시안(검정)
+- 확인할 것
+  - `mu` 를 1 → 3 → 10 으로 키움 → 회색 범위 안에서 곡선과 접선이 가까워지는지, 히스토그램이 종 모양에 가까워지는지
+  - `mu = 1` 로 두고 `sigma` 를 1 → 0.1 로 줄임 → 같은 변화가 생기는지
+  - → 선형화가 잘 맞는 조건은 함수가 아니라 추정 오차의 크기에도 달려 있음
+
+```{pyodide}
+import numpy as np
+import matplotlib.pyplot as plt
+
+# 설정
+mu, sigma = 1.0, 1.0         # x 의 기댓값, 표준편차: mu 를 1, 3, 10 으로, sigma 를 1, 0.1 로 바꿔 보세요
+
+h  = lambda x: x**2          # 비선형 함수
+dh = lambda x: 2*x           # h 의 미분 (자코비안, 상태가 1개라 숫자 하나)
+
+# x 표본을 함수에 통과시킴
+x = np.random.default_rng(0).normal(mu, sigma, 50000)
+y = h(x)
+
+# 선형화로 예측한 기댓값과 표준편차
+m_lin, s_lin = h(mu), abs(dh(mu))*sigma
+print("기댓값   : 표본", round(y.mean(), 2), ", 선형화", round(m_lin, 2))
+print("표준편차 : 표본", round(y.std(), 2), ", 선형화", round(s_lin, 2))
+
+fig, ax = plt.subplots(1, 2, figsize=(8.5, 3.4))
+# 왼쪽: 함수(검정), mu 에서의 접선(빨강), mu ± 2σ 범위(회색)
+t = np.linspace(mu - 4*sigma, mu + 4*sigma, 200)
+ax[0].axvspan(mu - 2*sigma, mu + 2*sigma, color="gray", alpha=0.15)
+ax[0].plot(t, h(t), color="black", label="h(x)")
+ax[0].plot(t, h(mu) + dh(mu)*(t - mu), color="tab:red", label="linearized")
+ax[0].set_xlabel("x"); ax[0].legend(); ax[0].grid(alpha=0.3)
+# 오른쪽: h(x) 의 히스토그램(파랑), 선형화로 예측한 가우시안(검정)
+ax[1].hist(y, bins=120, density=True, color="tab:blue", alpha=0.5)
+g = np.linspace(m_lin - 4*s_lin, m_lin + 4*s_lin, 300)
+ax[1].plot(g, np.exp(-(g - m_lin)**2/(2*s_lin**2))/(s_lin*np.sqrt(2*np.pi)), color="black")
+ax[1].set_xlabel("h(x)"); ax[1].grid(alpha=0.3)
+fig.suptitle(f"mu = {mu}, sigma = {sigma}")
+plt.tight_layout(); plt.show()
+```
+
+### 거리 측정의 자코비안과 선형화 오차
+
+- 코드: 비컨까지의 거리 $h(\mathbf{r})$ 의 자코비안을 식과 수치 미분으로 계산하고, 추정 위치가 참 위치에서 벗어났을 때의 선형화 오차를 계산
+  - 수치 미분: 위치를 조금(1 cm) 움직였을 때 거리가 변한 비율
+- 출력
+  - `자코비안 (식)`, `자코비안 (수치 미분)`
+  - `선형화 오차`: 추정 위치가 시선 방향으로 벗어난 경우와 시선에 수직으로 벗어난 경우
+  - `어림값 δ²/(2r)`: 본문의 어림식
+- 확인할 것
+  - 두 자코비안이 같은지
+  - 같은 크기의 위치 오차라도 시선 방향과 수직 방향의 선형화 오차가 다른지
+  - `dist` 를 20 → 20000000 (GNSS 위성까지의 거리), `delta` 를 5 → 100 으로 바꿈 → 선형화 오차가 의사거리 잡음(수 m)에 비해 얼마나 작은지
+
+```{pyodide}
+import numpy as np
+
+# 설정
+dist = 20.0                  # 비컨(위성)까지의 거리 [m]: 20, 20000000 으로 바꿔 보세요
+delta = 5.0                  # 추정 위치가 참 위치에서 벗어난 크기 [m]
+
+r_true = np.array([0.0, 0.0])                      # 수신기의 참 위치
+angle = np.radians(60)                             # 비컨의 방향
+s = dist*np.array([np.cos(angle), np.sin(angle)])  # 비컨의 위치
+
+h = lambda r: np.linalg.norm(r - s)                # 거리 (비선형 함수)
+H = lambda r: (r - s)/np.linalg.norm(r - s)        # 자코비안: 비컨 → 수신기 단위벡터
+
+# 자코비안 확인: x, y 를 각각 ±1 cm 움직여 거리의 변화율을 계산
+step = 0.01
+H_num = [(h(r_true + step*e) - h(r_true - step*e))/(2*step) for e in np.eye(2)]
+print("자코비안 (식)        :", H(r_true).round(4))
+print("자코비안 (수치 미분) :", np.round(H_num, 4))
+
+# 선형화 오차 = 참 위치에서의 실제 거리 - 추정 위치에서 선형화해 계산한 거리
+def lin_error(r_hat):
+    return h(r_true) - (h(r_hat) + H(r_hat) @ (r_true - r_hat))
+
+along = H(r_true)                                  # 시선 방향 단위벡터
+perp = np.array([-along[1], along[0]])             # 시선에 수직인 단위벡터
+print(f"시선 방향으로 {delta} m 벗어남 → 선형화 오차 {abs(lin_error(r_true + delta*along)):.6f} m")
+print(f"수직 방향으로 {delta} m 벗어남 → 선형화 오차 {abs(lin_error(r_true + delta*perp)):.6f} m")
+print(f"어림값 δ²/(2r)            :               {delta**2/(2*dist):.6f} m")
+```
+
+### 초기값과 거울해
+
+- 코드: 정지한 수신기의 위치를 비컨까지의 거리로 추정하는 EKF. 초기값과 비컨 개수를 바꿔 실행
+- 출력
+  - `마지막 추정 위치`, `실제 오차`
+  - `필터가 계산한 √P`: $x$, $y$ 의 표준편차
+  - `NIS 평균`: 비컨 하나씩 갱신하므로 기대값 1 (마지막 20 시점의 평균)
+  - 그림: 비컨(검은 사각형), 참 위치(별), 추정값이 지나간 자리(빨강, 빈 원 = 초기값)
+- 확인할 것
+  - `x0 = [9, 5]`: 참 위치로 바로 가는지
+  - `x0 = [-15, 25]`: 실제 오차가 √P 의 몇 배인지 → 선형화 오차를 모르고 $\mathbf{P}$ 를 줄인 결과
+  - `n_beacon = 2`, `x0 = [2, -15]`: 어디로 수렴하는지, 그때 NIS 평균이 문제를 알려주는지
+
+```{pyodide}
+import numpy as np
+import matplotlib.pyplot as plt
+
+# 설정
+x0 = [9.0, 5.0]              # 초기 추정 위치 [m]: [9, 5], [-15, 25], [2, -15] 으로 바꿔 보세요
+P0 = 900.0                   # 초기 분산 [m²]
+n_beacon = 3                 # 비컨 개수: 3 또는 2 (2개이면 비컨이 모두 y = 0 직선 위에 있음)
+R, T = 0.25, 30              # 거리 측정 잡음 분산 [m²], 시점 개수
+
+beacons = np.array([[0, 0], [20, 0], [10, 15.0]])[:n_beacon]
+r_true = np.array([8.0, 6.0])                    # 수신기의 참 위치 (정지)
+
+rng = np.random.default_rng(1)
+xhat, P = np.array(x0, dtype=float), P0*np.eye(2)
+path, nis = [xhat], []
+for k in range(T):
+    # 예측: 정지해 있으므로 추정값과 P 는 그대로 (f(x) = x, Q = 0)
+    # 갱신: 비컨 하나씩 차례로 반영
+    for b in beacons:
+        z = np.linalg.norm(r_true - b) + rng.normal(0, np.sqrt(R))   # 거리 측정값
+        d = np.linalg.norm(xhat - b)             # 추정 위치에서 계산한 거리 h(x̂)
+        H = ((xhat - b)/d).reshape(1, 2)         # 추정 위치에서 계산한 자코비안
+        S = H @ P @ H.T + R
+        K = P @ H.T / S
+        nu = z - d                               # 혁신: h(x̂) 를 그대로 사용 (H x̂ 이 아님)
+        xhat = xhat + K[:, 0]*nu
+        P = (np.eye(2) - K @ H) @ P
+        nis.append(nu**2/S[0, 0])
+    path.append(xhat)
+path = np.array(path)
+
+print("마지막 추정 위치 [m]   :", xhat.round(2), " (참 위치", r_true, ")")
+print("실제 오차 [m]          :", np.linalg.norm(r_true - xhat).round(2))
+print("필터가 계산한 √P [m]   :", np.sqrt(np.diag(P)).round(2))
+print("NIS 평균 (기대 1)      :", round(np.mean(nis[-20*n_beacon:]), 2))
+
+# 그림: 비컨(검은 사각형), 참 위치(별), 추정값이 지나간 자리(빨강, 빈 원 = 초기값)
+plt.figure(figsize=(5.5, 5))
+plt.plot(beacons[:, 0], beacons[:, 1], "ks", label="beacon")
+plt.plot(*r_true, "*", color="gold", mec="black", ms=16, label="true")
+plt.plot(path[:, 0], path[:, 1], ".-", color="tab:red", lw=1, label="estimate")
+plt.plot(*path[0], "o", mfc="none", mec="tab:red", ms=10)
+plt.xlim(-30, 30); plt.ylim(-30, 30)             # 축 범위 고정: 초기값을 바꿔도 같은 눈금에서 비교
+plt.gca().set_aspect("equal")
+plt.xlabel("x [m]"); plt.ylabel("y [m]"); plt.legend(loc="lower left", fontsize=8)
+plt.grid(alpha=0.3); plt.tight_layout(); plt.show()
+```

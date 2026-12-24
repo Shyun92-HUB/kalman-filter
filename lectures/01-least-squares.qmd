@@ -4,6 +4,23 @@ description: "최소제곱, 가중최소제곱, 재귀 최소제곱"
 date: 2026-12-18
 categories: [이론]
 jupyter: python3
+format:
+  live-html:                # 브라우저에서 Python 실행 (quarto-live). 사이트 공통 html 설정을 여기에도 적어야 함
+    theme:
+      light: cosmo
+      dark: darkly
+    css: ../styles.css
+    toc: true
+    toc-title: "목차"
+    html-math-method: mathjax
+    code-copy: true
+    code-overflow: wrap
+    highlight-style: github
+    fig-align: center
+pyodide:
+  packages:
+    - numpy
+    - matplotlib
 ---
 
 ::: {.callout-tip icon=false}
@@ -593,3 +610,153 @@ plt.tight_layout()
 plt.show()
 ```
 :::
+
+## Python 코드로 직접 실행해보기 {.run-code}
+
+- 코드에서 값을 바꾸고 **Run Code** 를 누르면 브라우저에서 바로 실행됨
+- **Start Over** 를 누르면 코드가 처음 상태로 돌아감
+
+### 최소제곱 직선과 잔차 제곱합
+
+- 코드: 측정값 10개(@fig-ls-residual 의 숫자 예)에 직선 $z = a + b\,t$ 를 최소제곱으로 맞추고, 직접 정한 직선과 잔차 제곱합 $J$ 를 비교
+- 출력
+  - `최소제곱 추정값`: 절편 $\hat{a}$, 기울기 $\hat{b}$
+  - `J (최소제곱)`: 최소제곱 직선의 잔차 제곱합
+  - `J (직접 정한 직선)`: `a_try`, `b_try` 로 그은 직선의 잔차 제곱합
+  - 그림: 측정값(파란 점), 최소제곱 직선(빨강), 직접 정한 직선(초록 점선)
+- 확인할 것
+  - `a_try`, `b_try` 를 바꿈 → `J (최소제곱)` 보다 작은 $J$ 를 만들 수 있는지
+  - `z` 의 마지막 값 12.52 를 30 으로 바꿈 → 측정값 하나가 최소제곱 직선을 얼마나 끌어당기는지
+
+```{pyodide}
+import numpy as np
+import matplotlib.pyplot as plt
+
+# 설정
+a_try, b_try = 2.0, 0.8     # 직접 정한 직선의 절편, 기울기: 바꿔 보세요
+t = np.arange(10)           # 측정 시각 0, 1, ..., 9
+z = np.array([4.04, 0.24, 4.02, 3.83, 4.75, 5.78, 4.78, 7.37, 7.53, 12.52])  # 측정값
+
+# 측정 행렬 H: 한 행이 측정 하나, 첫째 열은 절편 a, 둘째 열은 기울기 b 에 곱해지는 값
+H = np.column_stack([np.ones(10), t])
+
+# 최소제곱 추정값: (HᵀH) x = Hᵀz 를 풀어 x 를 구함
+xhat = np.linalg.solve(H.T @ H, H.T @ z)
+
+# 잔차 제곱합: (측정값 - 직선의 값)을 제곱해 더함
+def J(x):
+    r = z - H @ x
+    return r @ r
+
+print("최소제곱 추정값      : a =", round(xhat[0], 2), ", b =", round(xhat[1], 2))
+print("J (최소제곱)         :", round(J(xhat), 2))
+print("J (직접 정한 직선)   :", round(J(np.array([a_try, b_try])), 2))
+
+# 그림: 측정값(파란 점), 최소제곱 직선(빨강), 직접 정한 직선(초록 점선)
+plt.figure(figsize=(6, 3.6))
+plt.plot(t, z, "o", color="tab:blue", label="measurement")
+plt.plot(t, H @ xhat, color="tab:red", label="least squares")
+plt.plot(t, a_try + b_try*t, "--", color="tab:green", label="my line")
+plt.ylim(-5, 32)            # 축 범위 고정: 설정을 바꿔도 같은 눈금에서 비교
+plt.xlabel("time t"); plt.ylabel("z"); plt.legend()
+plt.grid(alpha=0.3); plt.tight_layout(); plt.show()
+```
+
+### 가중최소제곱과 추정 오차 공분산
+
+- 코드: 같은 양 $x$ 를 정밀도가 다른 두 센서로 한 번씩 측정해 추정하는 일을 20000번 반복하고, 추정 오차(참값 − 추정값)의 분산을 계산
+- 출력
+  - `가중최소제곱에서 두 측정의 비중`: 추정값을 만들 때 각 측정값에 곱해지는 값 (합은 1)
+  - `식으로 계산한 P`: $\mathbf{P} = (\mathbf{H}^\mathsf{T}\mathbf{R}^{-1}\mathbf{H})^{-1}$
+  - `가중최소제곱 오차의 분산`: 20000번의 실제 오차에서 구한 값
+  - `최소제곱 오차의 분산`: 가중치 없이 추정한 경우(두 측정의 평균)의 값
+- 확인할 것
+  - 실제 오차의 분산이 `식으로 계산한 P` 와 비슷한지 → 측정값을 쓰지 않은 식이 실제 오차의 퍼짐을 예측하는지
+  - `P` 가 `r1`, `r2` 중 작은 쪽보다도 작은지
+  - `r1` 을 1 → 4 → 100 으로 키움 → 가중최소제곱과 최소제곱의 차이가 어떻게 변하는지
+
+```{pyodide}
+import numpy as np
+
+# 설정
+r1, r2 = 4.0, 1.0        # 두 센서의 측정 잡음 분산: 0.25 ~ 100 으로 바꿔 보세요
+x_true = 10.0            # 참값 (추정할 때는 모르는 값)
+N = 20000                # 반복 횟수
+
+H = np.array([[1.0],
+              [1.0]])    # 두 센서 모두 x 를 직접 측정
+R = np.diag([r1, r2])    # 측정 잡음 공분산: 대각 = 분산, 두 잡음은 독립
+W = np.linalg.inv(R)     # 가중치 = R 의 역행렬
+
+# 측정 N번: 한 행이 [센서 1의 측정값, 센서 2의 측정값]
+v = np.random.default_rng(0).normal(0, np.sqrt([r1, r2]), (N, 2))
+z = x_true + v
+
+# 추정 오차 공분산 (측정값 z 가 쓰이지 않음)
+P = np.linalg.inv(H.T @ W @ H)
+
+# 가중최소제곱: x̂ = A z,  A = P Hᵀ W
+A = P @ H.T @ W
+x_wls = z @ A[0]
+
+# 최소제곱: 가중치가 모두 같으면 두 측정의 평균
+x_ls = z.mean(axis=1)
+
+print("가중최소제곱에서 두 측정의 비중 :", A[0].round(3))
+print("식으로 계산한 P                 :", round(P[0, 0], 3))
+print("가중최소제곱 오차의 분산        :", round(np.var(x_true - x_wls), 3))
+print("최소제곱 오차의 분산            :", round(np.var(x_true - x_ls), 3))
+```
+
+### 재귀 최소제곱과 한 번에 계산한 결과
+
+- 코드: 매 시점 위치를 직접 측정하며 재귀 최소제곱으로 추정하고, 모든 측정을 모아 한 번에 계산한 결과와 비교
+- 출력
+  - `재귀 최소제곱`: 마지막 시점의 추정값
+  - `한 번에 계산`: 모든 측정값의 최소제곱 추정값(같은 분산이므로 평균)
+  - `마지막 오차`: 참값 − 추정값
+  - `계산한 √P`: 재귀 최소제곱이 스스로 계산한 오차의 표준편차
+  - 그림: 참값(검정), 측정값(파란 점), 추정값(빨강)
+- 확인할 것
+  - `vel = 0`: 두 추정값이 같은지, 마지막 오차가 √P 와 비슷한 크기인지
+  - `vel = 0.1`: 두 추정값이 여전히 같은지, 마지막 오차가 √P 의 몇 배인지
+  - → 재귀 계산이 틀린 것인지, 값이 변하지 않는다는 가정이 틀린 것인지
+
+```{pyodide}
+import numpy as np
+import matplotlib.pyplot as plt
+
+# 설정
+vel = 0.0                # 한 시점 동안 대상이 움직이는 거리: 0, 0.1, 0.3 으로 바꿔 보세요
+N, R = 100, 4.0          # 측정 횟수, 측정 잡음 분산
+
+# 참값과 측정값
+k = np.arange(1, N + 1)
+x_true = 10 + vel*k
+z = x_true + np.random.default_rng(1).normal(0, np.sqrt(R), N)
+
+# 재귀 최소제곱: 첫 측정으로 시작해, 측정이 하나 들어올 때마다 추정값을 고침
+xhat, P = z[0], R
+est = [xhat]
+for zk in z[1:]:
+    K = P / (P + R)                  # 이득
+    xhat = xhat + K*(zk - xhat)      # 추정값 갱신
+    P = (1 - K)*P                    # 공분산 갱신
+    est.append(xhat)
+
+print("재귀 최소제곱      :", round(xhat, 4))
+print("한 번에 계산       :", round(z.mean(), 4))
+print("마지막 오차        :", round(x_true[-1] - xhat, 2))
+print("계산한 √P          :", round(np.sqrt(P), 2))
+
+# 그림: 참값(검정), 측정값(파란 점), 추정값(빨강)
+plt.figure(figsize=(6, 3.6))
+plt.plot(k, z, ".", color="tab:blue", alpha=0.5, label="measurement")
+plt.plot(k, x_true, color="black", label="true")
+plt.plot(k, est, color="tab:red", label="RLS")
+plt.ylim(0, 45)          # 축 범위 고정: vel 을 바꿔도 같은 눈금에서 비교
+plt.xlabel("time step k"); plt.ylabel("position"); plt.legend()
+plt.grid(alpha=0.3); plt.tight_layout(); plt.show()
+```
+
+[※ 값이 변하는 대상을 따라가려면 시점마다 $P$ 를 다시 키우는 예측 단계가 필요 → 2강]{.bullet-note}

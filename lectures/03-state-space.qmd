@@ -4,6 +4,23 @@ description: "상태 벡터, 연속시간 모델의 이산화, F와 Q, 공분산
 date: 2026-12-22
 categories: [이론]
 jupyter: python3
+format:
+  live-html:                # 브라우저에서 Python 실행 (quarto-live). 사이트 공통 html 설정을 여기에도 적어야 함
+    theme:
+      light: cosmo
+      dark: darkly
+    css: ../styles.css
+    toc: true
+    toc-title: "목차"
+    html-math-method: mathjax
+    code-copy: true
+    code-overflow: wrap
+    highlight-style: github
+    fig-align: center
+pyodide:
+  packages:
+    - numpy
+    - matplotlib
 ---
 
 ::: {.callout-tip icon=false}
@@ -360,3 +377,155 @@ $$
 - [참고] 상자의 이산 백색잡음 가속도 모델은 이 성질이 없습니다. 같은 2초를 나누는 방법에 따라 $\mathbf{P}^-$ 가 달라집니다.
 
 :::
+
+## Python 코드로 직접 실행해보기 {.run-code}
+
+- 코드에서 값을 바꾸고 **Run Code** 를 누르면 브라우저에서 바로 실행됨
+- **Start Over** 를 누르면 코드가 처음 상태로 돌아감
+
+### 상태 천이 행렬: 몇 차까지 더해야 하는가
+
+- 코드: 행렬 지수의 급수(@eq-F)를 0차부터 `order` 차까지 더해 $\mathbf{F}$ 를 만들고, 충분히 많이(20차까지) 더한 값과 비교
+  - `CV`: 등속 모델, 상태 [위치, 속도]
+  - `CA`: 등가속 모델, 상태 [위치, 속도, 가속도]
+- 출력
+  - `order 차까지 더한 F`, `20차까지 더한 F`
+  - `예측한 상태`: 두 $\mathbf{F}$ 로 각각 계산한 `dt` 초 뒤의 상태
+- 확인할 것
+  - `CV`, `order = 1`: 두 $\mathbf{F}$ 가 같은지
+  - `CA`, `order = 1`: 위치·속도·가속도 중 어느 값이 틀리는지, 틀린 양이 $\frac{1}{2}a\,\Delta t^2$ 와 같은지
+  - `CA`, `order = 2`: 차이가 없어지는지
+
+```{pyodide}
+import numpy as np
+
+# 설정
+model = "CA"             # "CV"(등속) 또는 "CA"(등가속)
+order = 1                # 급수를 몇 차까지 더할지: 1, 2 로 바꿔 보세요
+dt = 2.0                 # 예측 간격 [s]
+
+# 연속시간 모델 ẋ = A x (잡음 제외)
+if model == "CV":
+    A = np.array([[0.0, 1.0],         # 위치의 변화율 = 속도
+                  [0.0, 0.0]])        # 속도의 변화율 = 0
+    x = np.array([10.0, 3.0])         # 현재 상태: 위치 10 m, 속도 3 m/s
+else:
+    A = np.array([[0.0, 1.0, 0.0],    # 위치의 변화율 = 속도
+                  [0.0, 0.0, 1.0],    # 속도의 변화율 = 가속도
+                  [0.0, 0.0, 0.0]])   # 가속도의 변화율 = 0
+    x = np.array([10.0, 3.0, 1.0])    # 현재 상태: 위치 10 m, 속도 3 m/s, 가속도 1 m/s²
+
+# I + A dt + (A dt)²/2! + ... 를 n 차까지 더하는 함수
+def expm_series(n):
+    F = np.eye(len(A))                # 0차 항 = 단위행렬
+    term = np.eye(len(A))
+    for i in range(1, n + 1):
+        term = term @ (A*dt) / i      # i 차 항 = (i-1)차 항 × A dt / i
+        F = F + term
+    return F
+
+F_cut, F_full = expm_series(order), expm_series(20)
+print(f"{order}차까지 더한 F =\n", F_cut)
+print("20차까지 더한 F =\n", F_full)
+print("예측한 상태 (잘라서 계산) :", F_cut @ x)
+print("예측한 상태 (20차까지)    :", F_full @ x)
+```
+
+### 과정 잡음 공분산 Q 확인
+
+- 코드: `dt` 초를 200개의 짧은 구간으로 나누어 구간마다 가속도 잡음을 넣고, 등속 모델에 쌓인 위치·속도 변화의 공분산을 20000개 표본에서 계산
+- 출력
+  - `식으로 계산한 Q`: @eq-Q 를 등속 모델에 적용한 값
+  - `표본으로 구한 공분산`: 잡음을 직접 쌓아 본 결과의 공분산
+  - 그림: 쌓인 위치 변화와 속도 변화(회색 점), 식으로 계산한 $\mathbf{Q}$ 의 2σ 타원(빨강)
+- 확인할 것
+  - 두 행렬이 비슷한지
+  - `dt` 를 1 → 2 로 바꿈 → $\mathbf{Q}$ 의 위치 성분, 비대각, 속도 성분이 각각 몇 배가 되는지
+  - 점들이 오른쪽 위로 기울어져 놓이는지 → 같은 가속도 잡음이 위치와 속도에 함께 쌓임
+
+```{pyodide}
+import numpy as np
+import matplotlib.pyplot as plt
+
+# 설정
+dt = 1.0                 # 예측 간격 [s]: 1, 2 로 바꿔 보세요
+qc = 0.1                 # 가속도 잡음의 세기 [m²/s³]
+M, N = 200, 20000        # 짧은 구간의 개수, 표본 개수
+
+# 식으로 계산한 Q (등속 모델)
+Q = qc*np.array([[dt**3/3, dt**2/2],
+                 [dt**2/2, dt     ]])
+
+# 짧은 구간 h 마다 속도에 분산 qc*h 인 잡음이 더해지고, 위치는 속도만큼 움직임
+h = dt / M
+rng = np.random.default_rng(0)
+p, v = np.zeros(N), np.zeros(N)       # 잡음이 없으면 위치·속도 변화는 0
+for i in range(M):
+    dv = rng.normal(0, np.sqrt(qc*h), N)
+    p = p + v*h + dv*h/2              # 구간 안에서 속도는 v 에서 v + dv 로 변함 → 평균 속도로 이동
+    v = v + dv
+
+print("식으로 계산한 Q =\n", Q.round(4))
+print("표본으로 구한 공분산 =\n", np.cov(p, v).round(4))
+
+# 공분산 cov 의 2σ 타원 위의 점들 (원 위의 점에 cov = L Lᵀ 인 L 을 곱함)
+def ellipse(cov):
+    t = np.linspace(0, 2*np.pi, 200)
+    return 2*np.linalg.cholesky(cov) @ np.vstack([np.cos(t), np.sin(t)])
+
+# 그림: 표본(회색 점, 3000개만 표시), 식으로 계산한 Q 의 2σ 타원(빨강)
+plt.figure(figsize=(5, 4))
+plt.scatter(p[:3000], v[:3000], s=2, alpha=0.3, color="gray")
+plt.plot(*ellipse(Q), color="tab:red")
+plt.xlim(-2.5, 2.5); plt.ylim(-2, 2)  # 축 범위 고정: dt 를 바꿔도 같은 눈금에서 비교
+plt.xlabel("position change [m]"); plt.ylabel("velocity change [m/s]")
+plt.title(f"dt = {dt} s, qc = {qc}"); plt.grid(alpha=0.3); plt.tight_layout(); plt.show()
+```
+
+### 공분산 예측: 한 번에 하기와 나누어 하기
+
+- 코드: 측정 없이 `T` 초 뒤의 $\mathbf{P}^-$ 를 두 방법으로 계산
+  - 한 번에: $\Delta t = T$ 로 1번 예측
+  - 나누어: $\Delta t = T/n$ 으로 `n` 번 예측
+- 출력
+  - `F P⁺ Fᵀ`, `Q`: 한 번에 예측할 때 더해지는 두 항
+  - `P⁻ (한 번에)`, `P⁻ (n번에 나누어)`
+- 확인할 것
+  - `qc = 0`: `Q` 가 0이어도 `F P⁺ Fᵀ` 의 비대각이 0이 아닌지 ($\mathbf{P}^+$ 의 비대각은 0)
+  - `n` 을 1 → 2 → 10 으로 바꿈 → 두 $\mathbf{P}^-$ 가 같은지
+  - `T` 를 키움 → 위치 분산과 속도 분산 중 어느 쪽이 더 빨리 커지는지
+
+```{pyodide}
+import numpy as np
+
+# 설정
+T = 2.0                       # 예측할 전체 시간 [s]
+n = 2                         # 나누는 횟수: 1, 2, 10 으로 바꿔 보세요
+qc = 0.1                      # 가속도 잡음의 세기 [m²/s³]: 0 도 넣어 보세요
+P_post = np.diag([4.0, 1.0])  # 이전 사후 공분산: 위치 분산 4, 속도 분산 1, 공분산 0
+
+# 간격 dt 에 대한 등속 모델의 F, Q
+def model(dt):
+    F = np.array([[1, dt],
+                  [0, 1 ]])
+    Q = qc*np.array([[dt**3/3, dt**2/2],
+                     [dt**2/2, dt     ]])
+    return F, Q
+
+# 한 번에 예측
+F, Q = model(T)
+P_once = F @ P_post @ F.T + Q
+
+# n 번에 나누어 예측: 매번 앞의 결과를 다시 예측
+F_s, Q_s = model(T/n)
+P_split = P_post
+for i in range(n):
+    P_split = F_s @ P_split @ F_s.T + Q_s
+
+print("F P⁺ Fᵀ =\n", F @ P_post @ F.T)
+print("Q =\n", Q.round(4))
+print("P⁻ (한 번에) =\n", P_once.round(4))
+print(f"P⁻ ({n}번에 나누어) =\n", P_split.round(4))
+```
+
+[※ 여기서 생긴 위치·속도 사이의 공분산이 4강 칼만 이득에서 쓰임 → 위치만 측정해도 속도가 고쳐짐]{.bullet-note}

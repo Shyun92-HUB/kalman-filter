@@ -4,6 +4,23 @@ description: "바이어스 상태, 상수·랜덤워크·가우스-마르코프 
 date: 2026-12-22
 categories: [이론]
 jupyter: python3
+format:
+  live-html:                # 브라우저에서 Python 실행 (quarto-live). 사이트 공통 html 설정을 여기에도 적어야 함
+    theme:
+      light: cosmo
+      dark: darkly
+    css: ../styles.css
+    toc: true
+    toc-title: "목차"
+    html-math-method: mathjax
+    code-copy: true
+    code-overflow: wrap
+    highlight-style: github
+    fig-align: center
+pyodide:
+  packages:
+    - numpy
+    - matplotlib
 ---
 
 ::: {.callout-tip icon=false}
@@ -331,3 +348,142 @@ GNSS 신호가 터널에서 30분 동안 끊겼다가 다시 잡혔습니다. �
 - 반대로 끊긴 시간이 $\tau$ 보다 훨씬 짧다면 두 모델의 차이는 작습니다 (위 인터랙티브의 처음 구간).
 
 :::
+
+## Python 코드로 직접 실행해보기 {.run-code}
+
+- 코드에서 값을 바꾸고 **Run Code** 를 누르면 브라우저에서 바로 실행됨
+- **Start Over** 를 누르면 코드가 처음 상태로 돌아감
+
+### 바이어스 모델 세 가지의 모양
+
+- 코드: 상수, 랜덤워크, 1차 가우스-마르코프 모델로 바이어스를 각각 300개씩 만들어 1000초 동안의 변화를 그림. 모두 0에서 시작하고, 랜덤워크의 잡음 세기는 가우스-마르코프와 같은 $q_c = 2\sigma^2/\tau$
+- 출력
+  - `1000초 뒤 표준편차`: 모델마다 표본 300개에서 구한 값과 식 $P_{k} = F_b^2P_{k-1} + Q_b$ 를 반복해 계산한 값
+  - 그림: 바이어스 5개의 예(얇은 선)와 식으로 계산한 ±2√P (검은 점선)
+- 확인할 것
+  - 표본의 표준편차와 식으로 계산한 값이 비슷한지
+  - 랜덤워크와 가우스-마르코프의 점선이 언제부터 달라지는지 (`tau` 와 비교)
+  - `tau` 를 100 → 10000 으로 바꿈 → 가우스-마르코프가 랜덤워크와 비슷해지는지
+
+```{pyodide}
+import numpy as np
+import matplotlib.pyplot as plt
+
+# 설정
+tau = 100.0                  # 가우스-마르코프의 상관 시간 [s]: 10, 100, 10000 으로 바꿔 보세요
+sigma = 2.0                  # 가우스-마르코프의 크기(표준편차) [m]
+T, N, dt = 1000, 300, 1.0    # 전체 시간 [s], 표본 개수, 간격 [s]
+
+# 모델마다 (F_b, Q_b)
+Fg = np.exp(-dt/tau)
+models = {
+    "constant":     (1.0, 0.0),
+    "random walk":  (1.0, 2*sigma**2/tau*dt),
+    "Gauss-Markov": (Fg,  sigma**2*(1 - Fg**2)),
+}
+
+rng = np.random.default_rng(0)
+fig, ax = plt.subplots(1, 3, figsize=(9, 3.2), sharey=True)
+for a, (name, (Fb, Qb)) in zip(ax, models.items()):
+    b, P = np.zeros(N), 0.0                # 바이어스 표본 N개와 분산, 모두 0에서 시작
+    B, sd = [b], [0.0]
+    for k in range(T):
+        b = Fb*b + rng.normal(0, np.sqrt(Qb), N)     # 표본을 한 시점 옮김
+        P = Fb**2*P + Qb                             # 분산을 식으로 옮김
+        B.append(b); sd.append(np.sqrt(P))
+    B, sd = np.array(B), np.array(sd)
+    print(f"1000초 뒤 표준편차 {name:13s}: 표본 {B[-1].std():.2f}, 식 {sd[-1]:.2f}")
+
+    # 그림: 표본 5개(얇은 선), 식으로 계산한 ±2√P (검은 점선)
+    a.plot(B[:, :5], lw=0.8)
+    a.plot(2*sd, "k--"); a.plot(-2*sd, "k--")
+    a.set_ylim(-20, 20)                    # 축 범위 고정: tau 를 바꿔도 같은 눈금에서 비교
+    a.set_title(name); a.set_xlabel("time [s]"); a.grid(alpha=0.3)
+ax[0].set_ylabel("bias [m]")
+plt.tight_layout(); plt.show()
+```
+
+### 바이어스를 상태에 넣은 필터와 넣지 않은 필터
+
+- 코드: 본문 실험과 같은 두 센서로 위치를 추정. 실제 바이어스는 가우스-마르코프(τ = 100 s, σ = 2 m)로 변하고, 필터가 바이어스를 어떻게 다룰지는 `bias_model` 로 선택
+  - 센서 1: 정밀하지만 바이어스가 있음 ($z_1 = p + b + v_1$)
+  - 센서 2: 부정확하지만 바이어스가 없음 ($z_2 = p + v_2$)
+- 출력
+  - `위치 오차 RMS`: 참값 − 추정값의 제곱평균제곱근
+  - `필터가 계산한 위치 √P`
+  - `NIS 평균`: 기대값 2 (측정 2개)
+  - 그림: 위치 오차(빨강), 0 ± 2√P (분홍 띠), 부호를 바꾼 실제 바이어스 $-b$ (검정)
+- 확인할 것
+  - `"none"`: 위치 오차가 $-b$ 와 같은 모양인지, 오차 RMS 가 √P 의 몇 배인지, 그때 NIS 는 얼마나 커지는지
+  - `"gm"`: 위치 오차가 분홍 띠 안에 대부분 들어오는지
+  - `"constant"`: 띠의 폭과 실제 오차가 시간이 지나며 각각 어떻게 되는지
+  - `"gm"` 에서 `R2` 를 25 → 2500 으로 바꿈 → 위치와 바이어스를 나누는 정밀도가 어떻게 되는지
+
+```{pyodide}
+import numpy as np
+import matplotlib.pyplot as plt
+
+# 설정
+bias_model = "none"          # "none"(무시), "constant"(상수), "gm"(가우스-마르코프)
+R1, R2 = 0.25, 25.0          # 센서 1, 센서 2의 측정 잡음 분산 [m²]
+T, dt, qc = 600, 1.0, 0.01   # 전체 시간 [s], 간격 [s], 가속도 잡음의 세기 [m²/s³]
+tau, sigma = 100.0, 2.0      # 실제 바이어스의 상관 시간 [s], 크기 [m]
+
+# 실제 모델: 등속 운동 + 가우스-마르코프 바이어스
+F_cv = np.array([[1, dt],
+                 [0, 1 ]])
+Q_cv = qc*np.array([[dt**3/3, dt**2/2],
+                    [dt**2/2, dt     ]])
+Fb = np.exp(-dt/tau); Qb = sigma**2*(1 - Fb**2)
+
+# 필터의 F, Q, H, P: 바이어스를 무시하면 상태 2개 [p v], 넣으면 3개 [p v b]
+n = 2 if bias_model == "none" else 3
+F = np.eye(n); F[:2, :2] = F_cv
+Q = np.zeros((n, n)); Q[:2, :2] = Q_cv
+H = np.zeros((2, n)); H[:, 0] = 1            # 두 센서 모두 위치를 측정
+P = np.diag([100.0, 1.0, sigma**2][:n])
+if n == 3:
+    H[0, 2] = 1                              # 센서 1 에는 바이어스도 더해짐
+if bias_model == "gm":
+    F[2, 2], Q[2, 2] = Fb, Qb                # 상수 모델이면 F = 1, Q = 0 그대로
+R = np.diag([R1, R2])
+
+rng = np.random.default_rng(3)
+x, b = np.array([0.0, 1.0]), rng.normal(0, sigma)     # 참값: [위치, 속도], 바이어스
+xhat = np.zeros(n); xhat[1] = 1.0
+err, sd, bias, nis = [], [], [], []
+for k in range(T):
+    # 참값과 측정값
+    x = F_cv @ x + rng.multivariate_normal([0, 0], Q_cv)
+    b = Fb*b + rng.normal(0, np.sqrt(Qb))
+    z = np.array([x[0] + b, x[0]]) + rng.normal(0, np.sqrt([R1, R2]))
+
+    # 칼만 필터 5단계
+    xhat = F @ xhat
+    P = F @ P @ F.T + Q
+    S = H @ P @ H.T + R
+    K = P @ H.T @ np.linalg.inv(S)
+    nu = z - H @ xhat
+    xhat = xhat + K @ nu
+    P = (np.eye(n) - K @ H) @ P
+
+    err.append(x[0] - xhat[0]); sd.append(np.sqrt(P[0, 0]))
+    bias.append(b); nis.append(nu @ np.linalg.inv(S) @ nu)
+err, sd, bias = np.array(err), np.array(sd), np.array(bias)
+
+print("위치 오차 RMS [m]          :", round(np.sqrt(np.mean(err[50:]**2)), 2))   # 처음 50 시점 제외
+print("필터가 계산한 위치 √P [m]  :", round(sd[-1], 2))
+print("NIS 평균 (기대 2)          :", round(np.mean(nis[50:]), 2))
+
+# 그림: 위치 오차(빨강), 0 ± 2√P (분홍 띠), 부호를 바꾼 실제 바이어스(검정)
+t = np.arange(1, T + 1)
+plt.figure(figsize=(7, 3.8))
+plt.fill_between(t, -2*sd, 2*sd, color="tab:red", alpha=0.2)
+plt.plot(t, -bias, color="black", lw=1, label="-b (true bias, sign flipped)")
+plt.plot(t, err, color="tab:red", lw=1, label="position error")
+plt.ylim(-10, 10)            # 축 범위 고정: 모델을 바꿔도 같은 눈금에서 비교
+plt.xlabel("time [s]"); plt.ylabel("[m]"); plt.title(f"bias model in filter: {bias_model}")
+plt.legend(); plt.grid(alpha=0.3); plt.tight_layout(); plt.show()
+```
+
+[※ `R2` 를 아주 크게 하면 센서 2가 없는 것과 비슷해짐 → 위치와 바이어스를 측정으로 나눌 수 있는지 미리 판단하는 방법이 8강 관측성]{.bullet-note}

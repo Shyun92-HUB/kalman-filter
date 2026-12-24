@@ -4,6 +4,23 @@ description: "상태 예측, 공분산 예측, 칼만 이득, 상태 갱신, 공
 date: 2026-12-22
 categories: [이론]
 jupyter: python3
+format:
+  live-html:                # 브라우저에서 Python 실행 (quarto-live). 사이트 공통 html 설정을 여기에도 적어야 함
+    theme:
+      light: cosmo
+      dark: darkly
+    css: ../styles.css
+    toc: true
+    toc-title: "목차"
+    html-math-method: mathjax
+    code-copy: true
+    code-overflow: wrap
+    highlight-style: github
+    fig-align: center
+pyodide:
+  packages:
+    - numpy
+    - matplotlib
 ---
 
 ::: {.callout-tip icon=false}
@@ -318,3 +335,133 @@ $P_{pp}^+ \to 0$ 이지만 $P_{vv}^+ \to 1.1 - 1.05^2/5.0333 \approx 0.881$ 로 
 - 어떤 측정으로 어떤 상태를 알 수 있는지는 8강(관측성)에서 다룹니다.
 
 :::
+
+## Python 코드로 직접 실행해보기 {.run-code}
+
+- 코드에서 값을 바꾸고 **Run Code** 를 누르면 브라우저에서 바로 실행됨
+- **Start Over** 를 누르면 코드가 처음 상태로 돌아감
+
+### 5단계 한 번 따라가기
+
+- 코드: 본문 예제(등속 모델, 위치만 측정)를 ①~⑤ 순서로 계산
+- 출력
+  - ① $\hat{\mathbf{x}}^-$, ② $\mathbf{P}^-$, ③ $S$ 와 $\mathbf{K}$, ④ 혁신과 $\hat{\mathbf{x}}^+$, ⑤ $\mathbf{P}^+$
+- 확인할 것
+  - `z` 를 15 → 11 로 바꿈 → ①~⑤ 중 무엇이 변하고 무엇이 그대로인지
+  - `zero_cov = True` 로 바꿈 ($\mathbf{P}^-$ 의 비대각을 0으로) → 속도의 이득, 속도 추정값, 속도 분산이 어떻게 되는지
+  - `R` 을 4 → 0.01 로 줄임 → 위치 분산과 속도 분산이 각각 얼마나 줄어드는지
+
+```{pyodide}
+import numpy as np
+
+# 설정
+z = 15.0                          # 위치 측정값 [m]: 15, 11 로 바꿔 보세요
+R = np.array([[4.0]])             # 측정 잡음 공분산 [m²]
+zero_cov = False                  # True: P⁻ 의 비대각(위치·속도 공분산)을 0으로 바꿈
+
+# 모델 (등속 모델, dt = 1 s, qc = 0.1 m²/s³)
+dt, qc = 1.0, 0.1
+F = np.array([[1, dt],
+              [0, 1 ]])
+Q = qc*np.array([[dt**3/3, dt**2/2],
+                 [dt**2/2, dt     ]])
+H = np.array([[1.0, 0.0]])        # 위치만 측정
+
+# 이전 시점의 사후 추정값과 공분산
+x_post = np.array([10.0, 3.0])    # 위치 10 m, 속도 3 m/s
+P_post = np.diag([4.0, 1.0])
+
+# ① 상태 예측
+x_pri = F @ x_post
+# ② 공분산 예측
+P_pri = F @ P_post @ F.T + Q
+if zero_cov:
+    P_pri = np.diag(np.diag(P_pri))    # 대각 성분만 남김
+# ③ 칼만 이득
+S = H @ P_pri @ H.T + R                # 혁신 공분산
+K = P_pri @ H.T @ np.linalg.inv(S)
+# ④ 상태 갱신
+nu = z - H @ x_pri                     # 혁신
+x_new = x_pri + K @ nu
+# ⑤ 공분산 갱신
+P_new = (np.eye(2) - K @ H) @ P_pri
+
+print("① x̂⁻ =", x_pri)
+print("② P⁻ =\n", P_pri.round(4))
+print("③ S =", S[0].round(4), ", K =", K[:, 0].round(4))
+print("④ 혁신 =", nu, ", x̂⁺ =", x_new.round(4))
+print("⑤ P⁺ =\n", P_new.round(4))
+```
+
+### 여러 시점 반복과 측정이 끊긴 구간
+
+- 코드: 5단계를 60번 반복. `gap_start` ~ `gap_end` 구간에는 측정이 없어 예측(①②)만 수행
+- 출력
+  - `속도 √P`: 끊기기 직전, 끊긴 구간의 마지막, 전체의 마지막 시점에서 필터가 계산한 속도 표준편차
+  - `위치 √P`: 같은 세 시점의 위치 표준편차
+  - 그림: 위 = 위치 오차(참값 − 추정값), 아래 = 속도. 분홍 띠는 ±2√P, 회색 구간은 측정이 없는 구간
+- 확인할 것
+  - 속도를 측정하지 않는데도 속도 추정값이 참값에 가까워지는지
+  - 측정이 끊긴 동안 위치와 속도의 띠가 어떻게 변하는지, 측정이 돌아오면 얼마나 빨리 줄어드는지
+  - `qc` 를 0.1 → 1 로 바꿈 → 끊긴 구간에서 띠가 얼마나 더 넓어지는지
+
+```{pyodide}
+import numpy as np
+import matplotlib.pyplot as plt
+
+# 설정
+gap_start, gap_end = 30, 40       # 측정이 없는 구간 [시점]: 바꿔 보세요
+qc, R = 0.1, 4.0                  # 가속도 잡음의 세기 [m²/s³], 측정 잡음 분산 [m²]
+N, dt = 60, 1.0                   # 시점 개수, 간격 [s]
+
+F = np.array([[1, dt],
+              [0, 1 ]])
+Q = qc*np.array([[dt**3/3, dt**2/2],
+                 [dt**2/2, dt     ]])
+H = np.array([[1.0, 0.0]])        # 위치만 측정
+
+rng = np.random.default_rng(4)
+x = np.array([0.0, 3.0])          # 참값: 위치 0 m, 속도 3 m/s
+xhat = np.array([0.0, 0.0])       # 추정값: 속도를 모르므로 0 으로 두고
+P = np.diag([100.0, 25.0])        # 분산을 크게 둠
+X, XH, SD = [], [], []            # 참값, 추정값, √P 를 시점마다 저장
+
+for k in range(1, N + 1):
+    # 참값과 측정값 만들기
+    x = F @ x + rng.multivariate_normal([0, 0], Q)
+    z = x[0] + rng.normal(0, np.sqrt(R))
+
+    # 예측 ①②
+    xhat = F @ xhat
+    P = F @ P @ F.T + Q
+
+    # 갱신 ③④⑤: 측정이 있는 시점에만
+    if not (gap_start <= k <= gap_end):
+        S = H @ P @ H.T + R
+        K = P @ H.T @ np.linalg.inv(S)
+        xhat = xhat + K @ (z - H @ xhat)
+        P = (np.eye(2) - K @ H) @ P
+
+    X.append(x); XH.append(xhat); SD.append(np.sqrt(np.diag(P)))
+X, XH, SD = np.array(X), np.array(XH), np.array(SD)
+
+pick = [gap_start - 2, gap_end - 1, N - 1]     # 끊기기 직전, 끊긴 구간의 마지막, 전체의 마지막
+print("속도 √P [m/s] :", SD[pick, 1].round(2))
+print("위치 √P [m]   :", SD[pick, 0].round(2))
+
+# 그림: 위 = 위치 오차, 아래 = 속도 (분홍 띠: ±2√P, 회색: 측정이 없는 구간)
+t = np.arange(1, N + 1)
+fig, ax = plt.subplots(2, 1, figsize=(6.5, 5), sharex=True)
+ax[0].fill_between(t, -2*SD[:, 0], 2*SD[:, 0], color="tab:red", alpha=0.15)
+ax[0].plot(t, X[:, 0] - XH[:, 0], color="tab:red")
+ax[0].set_ylim(-60, 60); ax[0].set_ylabel("position error [m]")
+ax[1].fill_between(t, XH[:, 1] - 2*SD[:, 1], XH[:, 1] + 2*SD[:, 1], color="tab:red", alpha=0.15)
+ax[1].plot(t, X[:, 1], color="black", label="true")
+ax[1].plot(t, XH[:, 1], color="tab:red", label="estimate")
+ax[1].set_ylim(-10, 15); ax[1].set_ylabel("velocity [m/s]"); ax[1].legend()
+ax[1].set_xlabel("time step k")
+for a in ax:                      # 축 범위 고정: 설정을 바꿔도 같은 눈금에서 비교
+    a.axvspan(gap_start - 0.5, gap_end + 0.5, color="gray", alpha=0.15)
+    a.grid(alpha=0.3)
+plt.tight_layout(); plt.show()
+```

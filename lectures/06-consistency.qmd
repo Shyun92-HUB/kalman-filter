@@ -4,6 +4,23 @@ description: "NEES와 NIS, 판정 범위, Q·R 오류의 증상과 튜닝"
 date: 2026-12-22
 categories: [이론]
 jupyter: python3
+format:
+  live-html:                # 브라우저에서 Python 실행 (quarto-live). 사이트 공통 html 설정을 여기에도 적어야 함
+    theme:
+      light: cosmo
+      dark: darkly
+    css: ../styles.css
+    toc: true
+    toc-title: "목차"
+    html-math-method: mathjax
+    code-copy: true
+    code-overflow: wrap
+    highlight-style: github
+    fig-align: center
+pyodide:
+  packages:
+    - numpy
+    - matplotlib
 ---
 
 ::: {.callout-tip icon=false}
@@ -293,3 +310,150 @@ NIS가 크므로 **과신**이고, 원인 후보는 **$\mathbf{Q}$ 과소** 또�
 상관이 거의 0인데 NIS만 크다면 $\mathbf{Q}$ 와 $\mathbf{R}$ 이 같은 비율로 작은 경우이고, 이득은 최적에 가깝습니다. 이때는 둘 다 같은 배율로 키우면 됩니다.
 
 :::
+
+## Python 코드로 직접 실행해보기 {.run-code}
+
+- 코드에서 값을 바꾸고 **Run Code** 를 누르면 브라우저에서 바로 실행됨
+- **Start Over** 를 누르면 코드가 처음 상태로 돌아감
+
+### NEES와 NIS로 일관성 판정
+
+- 코드: 등속 모델에서 위치만 측정하는 시뮬레이션을 잡음만 바꿔 50회 실행하고, 시점마다 50회의 NEES·NIS 를 평균. 필터의 $\mathbf{Q}$, $\mathbf{R}$ 은 실제 값에 `Q_scale`, `R_scale` 을 곱해 사용
+- 출력
+  - `NEES 평균` (기대값 2), `NIS 평균` (기대값 1): 50회 × 80 시점 전체의 평균
+  - `범위 안 비율`: 시점별 평균이 95% 범위 안에 든 시점의 비율 (일관되면 약 95%)
+  - `위치 이득 K₁`: 두 배율이 모두 1일 때의 값(약 0.43)이 최적
+  - `위치 오차 RMS`
+  - `혁신 상관`: 이웃한 두 시점의 혁신 사이의 상관계수 (최적 이득이면 약 0)
+  - 그림: 시점별 NEES·NIS 평균(선)과 95% 범위(초록 띠), 세로축은 로그 눈금
+- 확인할 것
+  - `Q_scale`, `R_scale` 을 하나씩 0.01 ~ 100 으로 바꿈 → NIS 의 방향, 이득의 방향, 혁신 상관의 부호가 본문 증상표와 같은지
+  - `Q_scale = 0.1`, `R_scale = 2` → NIS 와 NEES 중 어느 쪽이 문제를 드러내는지, 혁신 상관은 어떤지
+
+```{pyodide}
+import numpy as np
+import matplotlib.pyplot as plt
+
+# 설정
+Q_scale, R_scale = 1.0, 1.0       # 필터의 Q, R 배율: 0.01 ~ 100 으로 바꿔 보세요
+N, T = 50, 80                     # 실행 횟수, 시점 개수
+
+# 실제 모델 (등속 모델, 위치만 측정)
+dt, qc, R = 1.0, 0.1, 4.0
+F = np.array([[1, dt],
+              [0, 1 ]])
+Q = qc*np.array([[dt**3/3, dt**2/2],
+                 [dt**2/2, dt     ]])
+Qf, Rf = Q_scale*Q, R_scale*R     # 필터가 쓰는 Q, R
+
+# 50회를 한꺼번에 계산: 배열의 한 행이 실행 1회의 [위치, 속도]
+rng = np.random.default_rng(0)
+P = np.diag([4.0, 1.0])
+xhat = np.zeros((N, 2)); xhat[:, 1] = 1.0
+x = xhat + rng.multivariate_normal([0, 0], P, N)     # 참값 = 초기 추정값 + 공분산 P 인 오차
+
+nees, nis, err, nus = [], [], [], []
+for k in range(T):
+    # 참값과 측정값
+    x = x @ F.T + rng.multivariate_normal([0, 0], Q, N)
+    z = x[:, 0] + rng.normal(0, np.sqrt(R), N)
+
+    # 예측
+    xhat = xhat @ F.T
+    P = F @ P @ F.T + Qf
+
+    # 갱신 (P, K 는 측정값과 무관하므로 50회가 모두 같은 값)
+    S = P[0, 0] + Rf
+    K = P[:, 0] / S
+    nu = z - xhat[:, 0]
+    xhat = xhat + np.outer(nu, K)
+    P = P - np.outer(K, P[0])                        # (I - K H) P 와 같은 계산
+
+    # NEES = eᵀ P⁻¹ e, NIS = ν² / S (실행마다 하나씩)
+    e = x - xhat
+    nees.append(np.sum((e @ np.linalg.inv(P))*e, axis=1))
+    nis.append(nu**2/S)
+    err.append(e[:, 0]); nus.append(nu)
+nees, nis, err, nus = map(np.array, (nees, nis, err, nus))   # 행 = 시점, 열 = 실행
+
+# 시점마다 50회 평균, 95% 범위 (N = 50 일 때의 값: 본문 판정 범위 절)
+nees_k, nis_k = nees.mean(axis=1), nis.mean(axis=1)
+band_nees, band_nis = (1.48, 2.59), (0.65, 1.43)
+inside = lambda y, b: round(100*np.mean((y >= b[0]) & (y <= b[1])))
+
+print("NEES 평균 (기대 2) :", round(nees.mean(), 2), " 범위 안 비율:", inside(nees_k, band_nees), "%")
+print("NIS 평균 (기대 1)  :", round(nis.mean(), 2), " 범위 안 비율:", inside(nis_k, band_nis), "%")
+print("위치 이득 K₁       :", round(K[0], 3))
+print("위치 오차 RMS [m]  :", round(np.sqrt(np.mean(err[20:]**2)), 2))
+print("혁신 상관          :", round(np.corrcoef(nus[20:-1].ravel(), nus[21:].ravel())[0, 1], 2))
+
+# 그림: 시점별 평균(선)과 95% 범위(초록 띠)
+fig, ax = plt.subplots(1, 2, figsize=(8, 3.4))
+for a, y, b, name in [(ax[0], nees_k, band_nees, "NEES"), (ax[1], nis_k, band_nis, "NIS")]:
+    a.axhspan(*b, color="tab:green", alpha=0.2)
+    a.plot(range(1, T + 1), y, color="tab:blue")
+    a.set_yscale("log"); a.set_ylim(0.03, 300)       # 축 범위 고정: 배율을 바꿔도 같은 눈금에서 비교
+    a.set_title(f"{name}  (Q x {Q_scale}, R x {R_scale})")
+    a.set_xlabel("time step k"); a.grid(alpha=0.3)
+plt.tight_layout(); plt.show()
+```
+
+### 참값 없이 Q, R 튜닝하기
+
+- 코드: 실제 $q_c$, $R$ 을 숨긴 측정값 3000개를 만들고, 직접 정한 `qc`, `R` 로 필터를 실행. 참값은 쓰지 않고 혁신만으로 검사
+- 출력
+  - `NIS 평균`: 기대값 1
+  - `혁신 상관`: 이웃한 두 시점의 혁신 사이의 상관계수, 기대값 0
+  - `정답`: `show_answer = True` 일 때만 표시
+- 확인할 것
+  - 혁신 상관이 0에 가까워지도록 `qc` 를 조정 → 이득의 방향($\mathbf{Q}/\mathbf{R}$ 비율) 맞추기
+    - 양수이면 이득이 작음 → `qc` 를 키움, 음수이면 이득이 큼 → `qc` 를 줄임
+  - 그다음 `qc`, `R` 에 같은 배율을 곱해 NIS 평균을 1로 → 비율은 그대로 두고 크기 맞추기
+  - 두 값이 모두 맞으면 정답과 비교, `problem` 번호를 바꾸면 새 문제
+
+```{pyodide}
+import numpy as np
+
+# 설정
+qc, R = 1.0, 10.0            # 필터가 쓰는 값: 이 두 값을 조정해 보세요
+problem = 1                  # 문제 번호: 바꾸면 숨긴 값이 달라짐
+show_answer = False          # True: 정답 표시
+
+# 등속 모델의 F, 그리고 qc = 1 일 때의 Q
+dt, N = 1.0, 3000
+F = np.array([[1, dt],
+              [0, 1 ]])
+Q1 = np.array([[dt**3/3, dt**2/2],
+               [dt**2/2, dt     ]])
+
+# 숨긴 값으로 측정값 만들기 (qc: 0.01 ~ 1, R: 2 ~ 20 사이에서 무작위)
+rng = np.random.default_rng(problem)
+qc_true, R_true = 10**rng.uniform(-2, 0), rng.uniform(2, 20)
+w = rng.multivariate_normal([0, 0], qc_true*Q1, N)
+v = rng.normal(0, np.sqrt(R_true), N)
+x, z = np.array([0.0, 1.0]), np.zeros(N)
+for k in range(N):
+    x = F @ x + w[k]
+    z[k] = x[0] + v[k]
+
+# 직접 정한 qc, R 로 필터 실행 (참값 x 는 쓰지 않음)
+xhat, P = np.array([z[0], 0.0]), np.diag([100.0, 100.0])
+nus, nis = [], []
+for k in range(1, N):
+    xhat = F @ xhat
+    P = F @ P @ F.T + qc*Q1
+    S = P[0, 0] + R
+    K = P[:, 0] / S
+    nu = z[k] - xhat[0]
+    xhat = xhat + K*nu
+    P = P - np.outer(K, P[0])
+    nus.append(nu); nis.append(nu**2/S)
+nus, nis = np.array(nus[50:]), np.array(nis[50:])    # 초기값의 영향이 남은 처음 50 시점은 제외
+
+print("NIS 평균 (목표 1)  :", round(nis.mean(), 2))
+print("혁신 상관 (목표 0) :", round(np.corrcoef(nus[:-1], nus[1:])[0, 1], 3))
+if show_answer:
+    print(f"정답: qc = {qc_true:.3f}, R = {R_true:.2f}")
+```
+
+[※ 측정값의 개수가 유한해 NIS 평균과 혁신 상관도 조금씩 흔들림 → 목표에 가까워도 정답과 정확히 같지는 않음]{.bullet-note}

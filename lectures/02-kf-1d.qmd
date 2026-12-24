@@ -4,6 +4,23 @@ description: "두 정보의 융합, 칼만 이득과 혁신, 예측 단계, 정�
 date: 2026-12-22
 categories: [이론]
 jupyter: python3
+format:
+  live-html:                # 브라우저에서 Python 실행 (quarto-live). 사이트 공통 html 설정을 여기에도 적어야 함
+    theme:
+      light: cosmo
+      dark: darkly
+    css: ../styles.css
+    toc: true
+    toc-title: "목차"
+    html-math-method: mathjax
+    code-copy: true
+    code-overflow: wrap
+    highlight-style: github
+    fig-align: center
+pyodide:
+  packages:
+    - numpy
+    - matplotlib
 ---
 
 ::: {.callout-tip icon=false}
@@ -420,3 +437,148 @@ plt.tight_layout()
 plt.show()
 ```
 :::
+
+## Python 코드로 직접 실행해보기 {.run-code}
+
+- 코드에서 값을 바꾸고 **Run Code** 를 누르면 브라우저에서 바로 실행됨
+- **Start Over** 를 누르면 코드가 처음 상태로 돌아감
+
+### 예측과 갱신 한 번 따라가기
+
+- 코드: 이전 추정값에서 시작해 예측 → 갱신을 한 번 계산하고, 같은 갱신을 분산의 역수로 가중한 평균(@eq-fusion)으로도 계산
+- 출력
+  - `예측`: 사전 추정값 $\hat{x}^-$ 와 분산 $P^-$
+  - `혁신`, `칼만 이득`: $\nu = z - \hat{x}^-$, $K$
+  - `갱신 (칼만 이득)`: @eq-kf-update-1d 로 계산한 $\hat{x}^+$, $P^+$
+  - `갱신 (가중평균)`: @eq-fusion 으로 계산한 $\hat{x}^+$, $P^+$
+- 확인할 것
+  - 두 방법의 갱신 결과가 같은지
+  - `z` 를 13 → 30 으로 바꿈 → $\hat{x}^+$, $K$, $P^+$ 중 무엇이 변하고 무엇이 그대로인지
+  - `R` 을 4 → 0.1 → 100 으로 바꿈 → $\hat{x}^+$ 가 측정값과 예측값 중 어느 쪽에 가까워지는지
+
+```{pyodide}
+# 설정
+x_post, P_post = 10.0, 3.0    # 이전 시점의 사후 추정값, 분산
+a, q = 1.0, 1.0               # 상태 모델: 한 시점 동안 변하는 비율, 과정 잡음 분산
+z, R = 13.0, 4.0              # 측정값, 측정 잡음 분산: 바꿔 보세요
+
+# 예측: 모델로 값을 옮기고, 분산에 q 를 더함
+x_pri = a*x_post
+P_pri = a**2*P_post + q
+
+# 갱신 (칼만 이득): 혁신의 일부(K)를 예측값에 더함
+nu = z - x_pri                # 혁신 = 측정값 - 예측값
+K = P_pri / (P_pri + R)       # 칼만 이득
+x_new = x_pri + K*nu
+P_new = (1 - K)*P_pri
+
+# 갱신 (가중평균): 예측값과 측정값을 분산의 역수로 가중해 평균
+P_avg = 1 / (1/P_pri + 1/R)
+x_avg = P_avg*(x_pri/P_pri + z/R)
+
+print("예측               : x̂⁻ =", round(x_pri, 3), ", P⁻ =", round(P_pri, 3))
+print("혁신, 칼만 이득    : ν =", round(nu, 3), ", K =", round(K, 3))
+print("갱신 (칼만 이득)   : x̂⁺ =", round(x_new, 3), ", P⁺ =", round(P_new, 3))
+print("갱신 (가중평균)    : x̂⁺ =", round(x_avg, 3), ", P⁺ =", round(P_avg, 3))
+```
+
+### 필터에 넣는 q의 영향
+
+- 코드: 천천히 떠도는 값을 매 시점 측정하고 칼만 필터로 추정. 실제 과정 잡음 분산은 `q_true`, 필터가 쓰는 값은 `q`
+- 출력
+  - `마지막 K`: 반복 끝에 도달한 칼만 이득
+  - `실제 오차 RMS`: 참값 − 추정값의 제곱평균제곱근 (처음 20 시점 제외)
+  - `필터가 계산한 √P⁺`: 필터가 믿는 오차의 표준편차
+  - 그림: 참값(검정), 측정값(파란 점), 추정값(빨강), 추정값 ± 2√P⁺ (분홍 띠)
+- 확인할 것
+  - `q` 를 0.0001 → 0.1 → 10 으로 바꿈 → 추정값이 참값을 늦게 따라가는지, 측정 잡음까지 따라가는지
+  - 실제 오차 RMS 가 가장 작은 `q` 가 `q_true` 와 비슷한지
+  - 참값이 분홍 띠 밖으로 자주 나가는 경우는 언제인지
+
+```{pyodide}
+import numpy as np
+import matplotlib.pyplot as plt
+
+# 설정
+q = 0.1                       # 필터가 쓰는 과정 잡음 분산: 0.0001, 0.1, 10 으로 바꿔 보세요
+q_true, R = 0.1, 4.0          # 실제 과정 잡음 분산, 측정 잡음 분산
+N = 150                       # 시점 개수
+
+# 참값: 매 시점 분산 q_true 인 잡음만큼 변함 (a = 1), 측정값: 참값 + 측정 잡음
+rng = np.random.default_rng(6)
+x_true = 10 + np.cumsum(rng.normal(0, np.sqrt(q_true), N))
+z = x_true + rng.normal(0, np.sqrt(R), N)
+
+# 칼만 필터
+xhat, P = 0.0, 100.0          # 초기값을 모르므로 분산을 크게 둠
+est, var = [], []
+for zk in z:
+    P = P + q                        # 예측 (a = 1 이라 추정값은 그대로)
+    K = P / (P + R)                  # 칼만 이득
+    xhat = xhat + K*(zk - xhat)      # 상태 갱신
+    P = (1 - K)*P                    # 분산 갱신
+    est.append(xhat); var.append(P)
+est, sd = np.array(est), np.sqrt(var)
+
+err = (x_true - est)[20:]            # 초기값의 영향이 남은 처음 20 시점은 제외
+print("마지막 K            :", round(K, 3))
+print("실제 오차 RMS       :", round(np.sqrt(np.mean(err**2)), 2))
+print("필터가 계산한 √P⁺   :", round(sd[-1], 2))
+
+# 그림: 측정값(파란 점), 참값(검정), 추정값(빨강), 추정값 ± 2√P⁺ (분홍 띠)
+k = np.arange(1, N + 1)
+plt.figure(figsize=(6.5, 3.8))
+plt.fill_between(k, est - 2*sd, est + 2*sd, color="tab:red", alpha=0.15)
+plt.plot(k, z, ".", color="tab:blue", alpha=0.4, label="measurement")
+plt.plot(k, x_true, color="black", label="true")
+plt.plot(k, est, color="tab:red", label="estimate")
+plt.ylim(0, 20)               # 축 범위 고정: q 를 바꿔도 같은 눈금에서 비교
+plt.xlabel("time step k"); plt.ylabel("value"); plt.title(f"filter q = {q}")
+plt.legend(); plt.grid(alpha=0.3); plt.tight_layout(); plt.show()
+```
+
+[※ 여기서는 참값을 알고 있어서 `q` 가 맞는지 판단 가능 → 참값 없이 판단하는 방법은 6강]{.bullet-note}
+
+### 정상상태로 수렴
+
+- 코드: 초기 분산 $P_0$ 세 가지에서 시작해 예측과 갱신의 분산 계산만 반복 (측정값은 쓰지 않음)
+- 출력
+  - `식으로 계산한 P⁻`: @eq-steady 를 $P_\infty^-$ 에 대해 푼 값
+  - `반복한 결과`: $P_0$ 마다 마지막 $P^-$ 와 $K$
+  - 그림: $P^-$ 의 변화(색 = $P_0$), 식으로 계산한 값(점선)
+- 확인할 것
+  - $P_0$ 가 달라도 같은 값으로 가는지, 그 값이 점선과 같은지
+  - `q`, `R` 을 똑같이 10배로 → $K$ 와 $P^-$ 가 각각 어떻게 되는지
+  - `q` 를 0.01 로 줄임 → 수렴하는 데 걸리는 시점 수가 어떻게 변하는지
+
+```{pyodide}
+import numpy as np
+import matplotlib.pyplot as plt
+
+# 설정
+a, q, R = 1.0, 1.0, 2.0       # 상태 변화 비율, 과정 잡음 분산, 측정 잡음 분산: 바꿔 보세요
+N = 50                        # 반복 횟수
+
+# 정상상태의 P⁻: P = a² P R / (P + R) + q 를 이차방정식으로 정리해 푼 양수 해
+b = q + (a**2 - 1)*R
+P_inf = (b + np.sqrt(b**2 + 4*q*R)) / 2
+print("식으로 계산한 P⁻ :", round(P_inf, 4))
+
+# P0 세 가지에서 시작해 예측 → 갱신을 반복 (측정값 z 는 필요 없음)
+plt.figure(figsize=(6, 3.6))
+for P0, color in [(100.0, "tab:red"), (10.0, "tab:orange"), (0.1, "tab:blue")]:
+    P, hist = P0, []
+    for k in range(N):
+        P_pri = a**2*P + q            # 예측
+        K = P_pri / (P_pri + R)       # 칼만 이득
+        P = (1 - K)*P_pri             # 갱신
+        hist.append(P_pri)
+    print(f"반복한 결과 (P0 = {P0}) : P⁻ = {P_pri:.4f}, K = {K:.4f}")
+    plt.plot(range(1, N + 1), hist, ".-", color=color, label=f"P0 = {P0}")
+
+# 그림: P⁻ 의 변화(색 = P0), 식으로 계산한 값(점선)
+plt.axhline(P_inf, color="black", ls="--", label="steady state")
+plt.yscale("log"); plt.ylim(0.05, 200)   # 세로축은 로그 눈금, 범위 고정
+plt.xlabel("time step k"); plt.ylabel("P (prior)"); plt.legend()
+plt.grid(alpha=0.3); plt.tight_layout(); plt.show()
+```

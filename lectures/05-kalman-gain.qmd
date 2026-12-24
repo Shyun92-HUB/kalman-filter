@@ -4,6 +4,23 @@ description: "추정 오차를 최소로 하는 이득, Joseph form, 혁신의 �
 date: 2026-12-22
 categories: [이론]
 jupyter: python3
+format:
+  live-html:                # 브라우저에서 Python 실행 (quarto-live). 사이트 공통 html 설정을 여기에도 적어야 함
+    theme:
+      light: cosmo
+      dark: darkly
+    css: ../styles.css
+    toc: true
+    toc-title: "목차"
+    html-math-method: mathjax
+    code-copy: true
+    code-overflow: wrap
+    highlight-style: github
+    fig-align: center
+pyodide:
+  packages:
+    - numpy
+    - matplotlib
 ---
 
 ::: {.callout-tip icon=false}
@@ -336,3 +353,156 @@ plt.tight_layout()
 plt.show()
 ```
 :::
+
+## Python 코드로 직접 실행해보기 {.run-code}
+
+- 코드에서 값을 바꾸고 **Run Code** 를 누르면 브라우저에서 바로 실행됨
+- **Start Over** 를 누르면 코드가 처음 상태로 돌아감
+
+### 이득 K를 바꿔 가며 실제 오차 재기
+
+- 코드: 예측 오차 $e^-$ 와 측정 잡음 $v$ 를 100000쌍 뽑고, $K$ 를 0부터 1까지 바꾸며 갱신 후 오차 $e^+ = (1 - K)e^- - Kv$ 의 분산을 계산
+- 출력
+  - `분산이 가장 작은 K`: 표본에서 찾은 값
+  - `칼만 이득`: 식 $P^-/(P^- + R)$ 로 계산한 값
+  - 그림: 표본의 분산(점), Joseph form(빨강), 간단식 $(1 - K)P^-$ (파란 점선)
+- 확인할 것
+  - 표본에서 찾은 $K$ 가 칼만 이득과 같은지
+  - 점들이 두 선 중 어느 쪽 위에 놓이는지, 두 선이 만나는 곳은 어디인지
+  - `R` 을 4 → 1 → 16 으로 바꿈 → 분산이 가장 작은 $K$ 가 어느 쪽으로 움직이는지
+
+```{pyodide}
+import numpy as np
+import matplotlib.pyplot as plt
+
+# 설정
+P_pri, R = 4.0, 4.0          # 예측 오차 분산, 측정 잡음 분산: R 을 1, 4, 16 으로 바꿔 보세요
+N = 100000                   # 표본 개수
+
+# 예측 오차와 측정 잡음을 서로 독립으로 뽑음
+rng = np.random.default_rng(0)
+e_pri = rng.normal(0, np.sqrt(P_pri), N)
+v = rng.normal(0, np.sqrt(R), N)
+
+# K 마다 갱신 후 오차를 만들고 분산을 계산
+Ks = np.linspace(0, 1, 21)                                  # 0, 0.05, ..., 1
+var = np.array([np.var((1 - K)*e_pri - K*v) for K in Ks])
+
+print("분산이 가장 작은 K :", round(Ks[var.argmin()], 2), "(0.05 간격으로 찾음)")
+print("칼만 이득          :", round(P_pri/(P_pri + R), 3))
+
+# 그림: 표본의 분산(점), Joseph form(빨강), 간단식(파란 점선)
+plt.figure(figsize=(6, 3.8))
+plt.plot(Ks, var, "o", color="black", ms=4, label="sample variance")
+plt.plot(Ks, (1 - Ks)**2*P_pri + Ks**2*R, color="tab:red", label="Joseph form")
+plt.plot(Ks, (1 - Ks)*P_pri, "--", color="tab:blue", label="simple form")
+plt.ylim(0, 8)               # 축 범위 고정: R 을 바꿔도 같은 눈금에서 비교
+plt.xlabel("gain K"); plt.ylabel("variance after update")
+plt.title(f"P_pri = {P_pri}, R = {R}"); plt.legend(); plt.grid(alpha=0.3); plt.tight_layout(); plt.show()
+```
+
+### 상태가 2개일 때의 최적 이득
+
+- 코드: 4강 예제의 $\mathbf{P}^-$, $\mathbf{H}$, $R$ 에서, 위치 이득 $K_1$ 과 속도 이득 $K_2$ 를 바꿔 가며 Joseph form 으로 $\mathbf{P}^+$ 의 대각합(위치 분산 + 속도 분산)을 계산
+- 출력
+  - `최적 이득`: $\mathbf{K}^* = \mathbf{P}^-\mathbf{H}^\mathsf{T}\mathbf{S}^{-1}$
+  - `최적 이득의 위치·속도 분산`, `직접 정한 이득의 위치·속도 분산`
+  - 그림: 대각합의 등고선, 최적 이득(빨간 별), 직접 정한 이득(파란 점)
+- 확인할 것
+  - 빨간 별이 등고선의 가장 낮은 곳에 있는지
+  - `K_try` 를 바꿈 → 위치 분산이나 속도 분산 중 하나라도 최적 이득보다 작게 만들 수 있는지
+
+```{pyodide}
+import numpy as np
+import matplotlib.pyplot as plt
+
+# 설정
+K_try = [0.8, 0.3]                       # 직접 정한 이득 [위치, 속도]: 바꿔 보세요
+P_pri = np.array([[5.0333, 1.05],
+                  [1.05,   1.1 ]])       # 예측 오차 공분산 (4강 예제)
+H = np.array([[1.0, 0.0]])               # 위치만 측정
+R = np.array([[4.0]])
+
+# Joseph form: 어떤 이득 K 에서도 맞는 갱신 후 공분산
+def joseph(K):
+    K = np.reshape(K, (2, 1))            # 2행 1열 행렬로
+    A = np.eye(2) - K @ H
+    return A @ P_pri @ A.T + K @ R @ K.T
+
+# 최적 이득
+S = H @ P_pri @ H.T + R
+K_opt = (P_pri @ H.T @ np.linalg.inv(S))[:, 0]
+
+print("최적 이득                      :", K_opt.round(4))
+print("최적 이득의 위치·속도 분산     :", np.diag(joseph(K_opt)).round(4))
+print("직접 정한 이득의 위치·속도 분산:", np.diag(joseph(K_try)).round(4))
+
+# 이득의 격자마다 대각합을 계산
+k1 = np.linspace(0, 1.2, 61)             # 위치 이득
+k2 = np.linspace(-0.4, 0.6, 51)          # 속도 이득
+total = np.array([[np.trace(joseph([a, b])) for a in k1] for b in k2])
+
+# 그림: 대각합의 등고선, 최적 이득(빨간 별), 직접 정한 이득(파란 점)
+plt.figure(figsize=(6, 4))
+c = plt.contour(k1, k2, total, levels=[3.3, 3.5, 4, 4.5, 5, 6, 7], cmap="viridis")
+plt.clabel(c, fontsize=8)
+plt.plot(*K_opt, "*", color="tab:red", ms=14, label="optimal gain")
+plt.plot(*K_try, "o", color="tab:blue", label="my gain")
+plt.xlim(0, 1.2); plt.ylim(-0.4, 0.6)
+plt.xlabel("position gain K1"); plt.ylabel("velocity gain K2")
+plt.title("sum of variances after update"); plt.legend(); plt.grid(alpha=0.3); plt.tight_layout(); plt.show()
+```
+
+### 혁신으로 필터 검사하기
+
+- 코드: 1차원 칼만 필터를 5000 시점 실행하며 NIS $= \nu^2/S$ 를 계산. 실제 측정 잡음 분산은 `R_true`, 필터가 쓰는 값은 `R`
+- 출력
+  - `혁신의 평균`: 모델이 맞으면 0에 가까움
+  - `혁신의 실제 분산`, `필터가 계산한 S`: 모델이 맞으면 서로 비슷함
+  - `NIS 평균`: 모델이 맞으면 측정 개수 1에 가까움
+  - `NIS > 3.84 비율`: 모델이 맞으면 약 5%
+- 확인할 것
+  - `R_true = 4`: 네 가지 출력이 모델이 맞을 때의 값과 비슷한지
+  - `R_true` 를 9, 1 로 바꿈 → 필터가 계산한 $S$ 는 그대로인데 혁신의 실제 분산과 NIS 가 어떻게 변하는지
+  - 이 검사에 참값 `x` 가 쓰였는지 (코드에서 `nu`, `S` 를 계산하는 줄 확인)
+
+```{pyodide}
+import numpy as np
+
+# 설정
+R_true = 4.0                 # 실제 측정 잡음 분산: 4, 9, 1 로 바꿔 보세요
+R = 4.0                      # 필터가 쓰는 측정 잡음 분산
+q, N = 1.0, 5000             # 과정 잡음 분산(실제 = 필터), 시점 개수
+
+rng = np.random.default_rng(0)
+x = 0.0                      # 참값
+xhat, P = 0.0, 10.0          # 추정값, 분산
+nus, nis = [], []
+
+for k in range(N):
+    # 참값과 측정값 만들기
+    x = x + rng.normal(0, np.sqrt(q))
+    z = x + rng.normal(0, np.sqrt(R_true))
+
+    # 예측
+    P_pri = P + q
+
+    # 혁신과 NIS
+    nu = z - xhat            # 혁신 = 측정값 - 예측값
+    S = P_pri + R            # 필터가 계산한 혁신의 분산
+    nus.append(nu); nis.append(nu**2/S)
+
+    # 갱신
+    K = P_pri/S
+    xhat = xhat + K*nu
+    P = (1 - K)*P_pri
+
+nus, nis = np.array(nus[50:]), np.array(nis[50:])    # 초기값의 영향이 남은 처음 50 시점은 제외
+print("혁신의 평균        :", round(nus.mean(), 2))
+print("혁신의 실제 분산   :", round(nus.var(), 2))
+print("필터가 계산한 S    :", round(S, 2))
+print("NIS 평균           :", round(nis.mean(), 2))
+print("NIS > 3.84 비율    :", round(100*np.mean(nis > 3.84), 1), "%")
+```
+
+[※ NIS 가 기대값과 다를 때 $\mathbf{Q}$, $\mathbf{R}$ 중 무엇이 틀렸는지 구분하는 방법은 6강]{.bullet-note}
