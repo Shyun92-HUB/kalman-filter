@@ -52,6 +52,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/bootstrap/bootstrap-d0fa7f570a88828ad95d1eaf57e59678.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
 <link href="../site_libs/bootstrap/bootstrap-dark-9b7c76d610c906bf5e4449beb75815c1.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
 <link href="../site_libs/bootstrap/bootstrap-d0fa7f570a88828ad95d1eaf57e59678.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -342,6 +345,7 @@ ul.task-list li input[type="checkbox"] {
 <p>GNSS 측위 프로그램을 직접 구현하고, 갱신할 때마다 무엇이 바뀌었는지 기록합니다.</p>
 <ul>
 <li>전체 코드: <a href="https://github.com/Shyun92-HUB/gnss-positioning">GitHub: gnss-positioning</a></li>
+<li>최신 버전: <a href="https://github.com/Shyun92-HUB/gnss-positioning/releases/tag/v1.0.0">v1.0.0</a> (2026-12-28, 첫 공개)</li>
 <li>검증 자료: 국토지리정보원 상시관측소 관측 자료 (2026-12-01)</li>
 <li>정확도 기준: 상시관측소 성과 좌표 (PPP는 IGS 좌표)</li>
 <li>비교 대상: RTKLIB 2.4.3</li>
@@ -376,7 +380,7 @@ ul.task-list li input[type="checkbox"] {
 <tr class="even">
 <td>DGNSS</td>
 <td>최소제곱, EKF</td>
-<td>GPS, GLONASS, Galileo, BeiDou</td>
+<td>GPS, GLONASS, Galileo, BeiDou, QZSS</td>
 <td>단일, 이중 (IF)</td>
 <td>MATLAB</td>
 </tr>
@@ -396,17 +400,467 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </tbody>
 </table>
-<p>공통 기능: 위성 단위 이상치 검출·제거 (FDE)</p>
+<p>공통 기능: 위성 단위 이상치 검출·제거 (FDE), 화면(GUI)에서 설정·실행·결과 비교</p>
+</section>
+<section id="v1.0.0-결과" class="level2">
+<h2 class="anchored" data-anchor-id="v1.0.0-결과">v1.0.0 결과</h2>
+<section id="실행-화면" class="level3">
+<h3 class="anchored" data-anchor-id="실행-화면">실행 화면</h3>
+<ul>
+<li>예제: 창원 SPP, GPS+Galileo+QZSS+BeiDou, 24시간 (PPP 추정 탭은 수원 PPP)</li>
+</ul>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">시계열</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">잔차</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false" href="">SNR</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-4-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-4" role="tab" aria-controls="tabset-1-4" aria-selected="false" href="">스카이플롯</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-5-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-5" role="tab" aria-controls="tabset-1-5" aria-selected="false" href="">요약</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-6-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-6" role="tab" aria-controls="tabset-1-6" aria-selected="false" href="">비교</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-7-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-7" role="tab" aria-controls="tabset-1-7" aria-selected="false" href="">PPP 추정</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-8-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-8" role="tab" aria-controls="tabset-1-8" aria-selected="false" href="">설정</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>오차 시계열, 사용 위성 수, DOP</figcaption>
+<p><a href="img/v1-gui-main.png" class="lightbox" data-gallery="gui" title="오차 시계열, 사용 위성 수, DOP"><img src="img/v1-gui-main.png" class="img-fluid figure-img" alt="오차 시계열, 사용 위성 수, DOP"></a></p>
+</figure>
+</div>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>고도각에 따른 코드 잔차와 위성별 RMS</figcaption>
+<p><a href="img/v1-gui-resid.png" class="lightbox" data-gallery="gui" title="고도각에 따른 코드 잔차와 위성별 RMS"><img src="img/v1-gui-resid.png" class="img-fluid figure-img" alt="고도각에 따른 코드 잔차와 위성별 RMS"></a></p>
+</figure>
+</div>
+</div>
+<div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>고도각에 따른 SNR과 위성별 평균</figcaption>
+<p><a href="img/v1-gui-snr.png" class="lightbox" data-gallery="gui" title="고도각에 따른 SNR과 위성별 평균"><img src="img/v1-gui-snr.png" class="img-fluid figure-img" alt="고도각에 따른 SNR과 위성별 평균"></a></p>
+</figure>
+</div>
+</div>
+<div id="tabset-1-4" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-4-tab">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>위성 배치와 24시간 자취 (12시 GPST)</figcaption>
+<p><a href="img/v1-gui-sky.png" class="lightbox" data-gallery="gui" title="위성 배치와 24시간 자취 (12시 GPST)"><img src="img/v1-gui-sky.png" class="img-fluid figure-img" alt="위성 배치와 24시간 자취 (12시 GPST)"></a></p>
+</figure>
+</div>
+</div>
+<div id="tabset-1-5" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-5-tab">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>오차 통계와 처리 요약</figcaption>
+<p><a href="img/v1-gui-summary.png" class="lightbox" data-gallery="gui" title="오차 통계와 처리 요약"><img src="img/v1-gui-summary.png" class="img-fluid figure-img" alt="오차 통계와 처리 요약"></a></p>
+</figure>
+</div>
+</div>
+<div id="tabset-1-6" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-6-tab">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>다중 GNSS(A)와 GPS(B) SPP의 수평 오차 비교</figcaption>
+<p><a href="img/v1-spp-compare.png" class="lightbox" data-gallery="gui" title="다중 GNSS(A)와 GPS(B) SPP의 수평 오차 비교"><img src="img/v1-spp-compare.png" class="img-fluid figure-img" alt="다중 GNSS(A)와 GPS(B) SPP의 수평 오차 비교"></a></p>
+</figure>
+</div>
+</div>
+<div id="tabset-1-7" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-7-tab">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>PPP 수렴 시간, 대류권 지연, 수신기 시계, 시스템 간 편향</figcaption>
+<p><a href="img/v1-ppp-converge.png" class="lightbox" data-gallery="gui" title="PPP 수렴 시간, 대류권 지연, 수신기 시계, 시스템 간 편향"><img src="img/v1-ppp-converge.png" class="img-fluid figure-img" alt="PPP 수렴 시간, 대류권 지연, 수신기 시계, 시스템 간 편향"></a></p>
+</figure>
+</div>
+</div>
+<div id="tabset-1-8" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-8-tab">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>측위 방식, 위성 시스템, 신호 선택</figcaption>
+<p><a href="img/v1-gui-settings.png" class="lightbox" data-gallery="gui" title="측위 방식, 위성 시스템, 신호 선택"><img src="img/v1-gui-settings.png" class="img-fluid figure-img" alt="측위 방식, 위성 시스템, 신호 선택"></a></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="측위-알고리즘별-결과" class="level3">
+<h3 class="anchored" data-anchor-id="측위-알고리즘별-결과">측위 알고리즘별 결과</h3>
+<ul>
+<li>색: 주황 GPS, 파랑 다중 GNSS / 그림을 누르면 확대</li>
+<li>NIS / m: 갱신 전 혁신의 크기를 필터가 예측한 크기와 비교한 값 (m은 측정 수, 필터 모델이 맞으면 평균 1)</li>
+</ul>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-2-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-1" role="tab" aria-controls="tabset-2-1" aria-selected="true" href="">SPP</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-2" role="tab" aria-controls="tabset-2-2" aria-selected="false" href="">DGNSS</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-3" role="tab" aria-controls="tabset-2-3" aria-selected="false" href="">RTK</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-4-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-4" role="tab" aria-controls="tabset-2-4" aria-selected="false" href="">PPP</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-5-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-5" role="tab" aria-controls="tabset-2-5" aria-selected="false" href="">도심 SPP</a></li></ul>
+<div class="tab-content">
+<div id="tabset-2-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-2-1-tab">
+<p><strong>단독측위 (SPP): GPS와 4개 시스템 비교</strong></p>
+<ul>
+<li>창원, 최소제곱, 정지</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>동·북·상하 오차 시계열</figcaption>
+<p><a href="img/v1-spp-enu.png" class="lightbox" data-gallery="spp" title="동·북·상하 오차 시계열"><img src="img/v1-spp-enu.png" class="img-fluid figure-img" alt="동·북·상하 오차 시계열"></a></p>
+</figure>
+</div>
+<div class="quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>수평 오차 분포와 95% 오차타원</figcaption>
+<p><a href="img/v1-spp-scatter.png" class="lightbox" data-gallery="spp" title="수평 오차 분포와 95% 오차타원"><img src="img/v1-spp-scatter.png" class="img-fluid figure-img" alt="수평 오차 분포와 95% 오차타원"></a></p>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>사용 위성 수와 HDOP</figcaption>
+<p><a href="img/v1-spp-detail.png" class="lightbox" data-gallery="spp" title="사용 위성 수와 HDOP"><img src="img/v1-spp-detail.png" class="img-fluid figure-img" alt="사용 위성 수와 HDOP"></a></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div id="tabset-2-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-2-tab">
+<p><strong>코드 차분 측위 (DGNSS): GPS와 4개 시스템 비교</strong></p>
+<ul>
+<li>창원 → 부산 34.8 km, 최소제곱, 정지</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>동·북·상하 오차 시계열</figcaption>
+<p><a href="img/v1-dgnss-enu.png" class="lightbox" data-gallery="dgnss" title="동·북·상하 오차 시계열"><img src="img/v1-dgnss-enu.png" class="img-fluid figure-img" alt="동·북·상하 오차 시계열"></a></p>
+</figure>
+</div>
+<div class="quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>수평 오차 분포와 95% 오차타원</figcaption>
+<p><a href="img/v1-dgnss-scatter.png" class="lightbox" data-gallery="dgnss" title="수평 오차 분포와 95% 오차타원"><img src="img/v1-dgnss-scatter.png" class="img-fluid figure-img" alt="수평 오차 분포와 95% 오차타원"></a></p>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>사용 위성 수와 HDOP</figcaption>
+<p><a href="img/v1-dgnss-detail.png" class="lightbox" data-gallery="dgnss" title="사용 위성 수와 HDOP"><img src="img/v1-dgnss-detail.png" class="img-fluid figure-img" alt="사용 위성 수와 HDOP"></a></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div id="tabset-2-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-3-tab">
+<p><strong>반송파 상대측위 (RTK): GPS와 GPS+Galileo 비교</strong></p>
+<ul>
+<li>창원 → 부산 34.8 km, EKF + LAMBDA, 정지</li>
+<li>고정 방식이 다름: GPS는 전체 고정, GPS+Galileo는 고도각 기준 부분 고정 (고정률 차이는 위성 시스템만의 효과가 아님)</li>
+<li>수렴 후 오차는 대부분 약 1.5 cm의 일정한 수평 치우침</li>
+<li>초기 실수해 일부는 표시 범위 밖, 오차타원은 전체 해로 계산</li>
+<li>NIS / m 평균 약 0.3: 측정 잡음(R)을 실제보다 크게 둔 보수적 설정으로 보임</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>동·북·상하 오차 시계열</figcaption>
+<p><a href="img/v1-rtk-enu.png" class="lightbox" data-gallery="rtk" title="동·북·상하 오차 시계열"><img src="img/v1-rtk-enu.png" class="img-fluid figure-img" alt="동·북·상하 오차 시계열"></a></p>
+</figure>
+</div>
+<div class="quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>수평 오차 분포와 95% 오차타원</figcaption>
+<p><a href="img/v1-rtk-scatter.png" class="lightbox" data-gallery="rtk" title="수평 오차 분포와 95% 오차타원"><img src="img/v1-rtk-scatter.png" class="img-fluid figure-img" alt="수평 오차 분포와 95% 오차타원"></a></p>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>모호정수 고정 여부에 따른 수평 오차</figcaption>
+<p><a href="img/v1-rtk-detail.png" class="lightbox" data-gallery="rtk" title="모호정수 고정 여부에 따른 수평 오차"><img src="img/v1-rtk-detail.png" class="img-fluid figure-img" alt="모호정수 고정 여부에 따른 수평 오차"></a></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>NIS / m 시계열</figcaption>
+<p><a href="img/v1-rtk-nis.png" class="lightbox" data-gallery="rtk" title="NIS / m 시계열"><img src="img/v1-rtk-nis.png" class="img-fluid figure-img" alt="NIS / m 시계열"></a></p>
+</figure>
+</div>
+</div>
+<div id="tabset-2-4" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-4-tab">
+<p><strong>정밀 단독측위 (PPP): GPS와 GPS+Galileo 비교</strong></p>
+<ul>
+<li>수원, EKF (float), 정지</li>
+<li>초기 수렴 구간 일부는 표시 범위 밖</li>
+<li>NIS / m 평균 약 0.14: 측정 잡음(R)을 실제보다 크게 둔 보수적 설정으로 보임</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>동·북·상하 오차 시계열</figcaption>
+<p><a href="img/v1-ppp-enu.png" class="lightbox" data-gallery="ppp" title="동·북·상하 오차 시계열"><img src="img/v1-ppp-enu.png" class="img-fluid figure-img" alt="동·북·상하 오차 시계열"></a></p>
+</figure>
+</div>
+<div class="quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>처음 4시간의 오차와 필터의 ±2σ</figcaption>
+<p><a href="img/v1-ppp-scatter.png" class="lightbox" data-gallery="ppp" title="처음 4시간의 오차와 필터의 ±2σ"><img src="img/v1-ppp-scatter.png" class="img-fluid figure-img" alt="처음 4시간의 오차와 필터의 ±2σ"></a></p>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>3D 오차 수렴 과정 (로그 축)</figcaption>
+<p><a href="img/v1-ppp-detail.png" class="lightbox" data-gallery="ppp" title="3D 오차 수렴 과정 (로그 축)"><img src="img/v1-ppp-detail.png" class="img-fluid figure-img" alt="3D 오차 수렴 과정 (로그 축)"></a></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>NIS / m 시계열</figcaption>
+<p><a href="img/v1-ppp-nis.png" class="lightbox" data-gallery="ppp" title="NIS / m 시계열"><img src="img/v1-ppp-nis.png" class="img-fluid figure-img" alt="NIS / m 시계열"></a></p>
+</figure>
+</div>
+</div>
+<div id="tabset-2-5" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-5-tab">
+<p><strong>도심 차량 단독측위 (SPP): 기준 궤적과 비교</strong></p>
+<ul>
+<li>홍콩이공대 <a href="https://github.com/IPNL-POLYU/UrbanNavDataset">UrbanNav</a> (2021-05-17, 13분, 1초 간격, u-blox F9P), GPS+Galileo+BeiDou, EKF, 이동</li>
+<li>786 epoch 중 765개에서 해, 수평 오차 중앙값 3.0 m, RMS 5.0 m</li>
+<li>시계열은 해가 없는 구간을 끊어서 표시</li>
+<li>NIS / m 평균 0.65, 3.7%는 95% 구간을 위로 벗어남</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>동·북·상하 오차 시계열</figcaption>
+<p><a href="img/v1-urban-enu.png" class="lightbox" data-gallery="urban" title="동·북·상하 오차 시계열"><img src="img/v1-urban-enu.png" class="img-fluid figure-img" alt="동·북·상하 오차 시계열"></a></p>
+</figure>
+</div>
+<div class="quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>주행 궤적과 추정 위치</figcaption>
+<p><a href="img/v1-urban-scatter.png" class="lightbox" data-gallery="urban" title="주행 궤적과 추정 위치"><img src="img/v1-urban-scatter.png" class="img-fluid figure-img" alt="주행 궤적과 추정 위치"></a></p>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>수평 오차 누적 분포</figcaption>
+<p><a href="img/v1-urban-detail.png" class="lightbox" data-gallery="urban" title="수평 오차 누적 분포"><img src="img/v1-urban-detail.png" class="img-fluid figure-img" alt="수평 오차 누적 분포"></a></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>NIS / m 시계열</figcaption>
+<p><a href="img/v1-urban-nis.png" class="lightbox" data-gallery="urban" title="NIS / m 시계열"><img src="img/v1-urban-nis.png" class="img-fluid figure-img" alt="NIS / m 시계열"></a></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="측위-알고리즘별-정확도" class="level3">
+<h3 class="anchored" data-anchor-id="측위-알고리즘별-정확도">측위 알고리즘별 정확도</h3>
+<ul>
+<li>자료: 2026-12-01 24시간, 30초 간격, 정지 측위</li>
+<li>기선: 창원(CHWN) → 부산(PUSN) 34.8 km</li>
+</ul>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 11%">
+<col style="width: 15%">
+<col style="width: 28%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 10%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>측위 방식</th>
+<th>관측소</th>
+<th>위성 시스템</th>
+<th style="text-align: center;">평균 위성 수</th>
+<th style="text-align: center;">수평 RMS [m]</th>
+<th style="text-align: center;">수직 RMS [m]</th>
+<th style="text-align: center;">고정률</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>SPP</td>
+<td>창원</td>
+<td>GPS</td>
+<td style="text-align: center;">7.9</td>
+<td style="text-align: center;">1.04</td>
+<td style="text-align: center;">2.82</td>
+<td style="text-align: center;">-</td>
+</tr>
+<tr class="even">
+<td>SPP</td>
+<td>창원</td>
+<td>GPS, Galileo, QZSS, BeiDou</td>
+<td style="text-align: center;">30.0</td>
+<td style="text-align: center;">0.85</td>
+<td style="text-align: center;">2.84</td>
+<td style="text-align: center;">-</td>
+</tr>
+<tr class="odd">
+<td>DGNSS</td>
+<td>창원 → 부산</td>
+<td>GPS</td>
+<td style="text-align: center;">7.6</td>
+<td style="text-align: center;">0.42</td>
+<td style="text-align: center;">0.83</td>
+<td style="text-align: center;">-</td>
+</tr>
+<tr class="even">
+<td>DGNSS</td>
+<td>창원 → 부산</td>
+<td>GPS, Galileo, QZSS, BeiDou</td>
+<td style="text-align: center;">26.8</td>
+<td style="text-align: center;">0.31</td>
+<td style="text-align: center;">0.57</td>
+<td style="text-align: center;">-</td>
+</tr>
+<tr class="odd">
+<td>RTK</td>
+<td>창원 → 부산</td>
+<td>GPS</td>
+<td style="text-align: center;">7.5</td>
+<td style="text-align: center;">0.022</td>
+<td style="text-align: center;">0.020</td>
+<td style="text-align: center;">47%</td>
+</tr>
+<tr class="even">
+<td>RTK</td>
+<td>창원 → 부산</td>
+<td>GPS, Galileo</td>
+<td style="text-align: center;">14.1</td>
+<td style="text-align: center;">0.015</td>
+<td style="text-align: center;">0.020</td>
+<td style="text-align: center;">99.7%</td>
+</tr>
+<tr class="odd">
+<td>PPP</td>
+<td>수원</td>
+<td>GPS</td>
+<td style="text-align: center;">8.6</td>
+<td style="text-align: center;">0.006</td>
+<td style="text-align: center;">0.016</td>
+<td style="text-align: center;">-</td>
+</tr>
+<tr class="even">
+<td>PPP</td>
+<td>수원</td>
+<td>GPS, Galileo</td>
+<td style="text-align: center;">15.9</td>
+<td style="text-align: center;">0.006</td>
+<td style="text-align: center;">0.009</td>
+<td style="text-align: center;">-</td>
+</tr>
+</tbody>
+</table>
+<p>※ SPP·DGNSS는 최소제곱, RTK·PPP는 EKF. PPP는 처음 1시간을 뺀 값<br>
+※ RTK의 두 고정률은 고정 방식이 다름: GPS는 전체 고정, GPS+Galileo는 고도각 기준 부분 고정<br>
+※ RTK의 RMS는 고정되지 않은 epoch까지 포함한 전체 해를 상시관측소 성과 좌표와 비교한 값</p>
+</section>
+<section id="rtklib와-비교" class="level3">
+<h3 class="anchored" data-anchor-id="rtklib와-비교">RTKLIB와 비교</h3>
+<ul>
+<li>같은 관측 자료를 RTKLIB 2.4.3으로 처리한 결과와 비교 (GPS 단독, 2026-12-01 24시간)</li>
+<li>위치 차이: 같은 시각 두 해의 3차원 거리</li>
+</ul>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 11%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 18%">
+<col style="width: 31%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>측위 방식</th>
+<th style="text-align: center;">이 프로그램<br>수평 / 수직 RMS [m]</th>
+<th style="text-align: center;">RTKLIB<br>수평 / 수직 RMS [m]</th>
+<th style="text-align: center;">위치 차이 [mm]<br>중앙값 / 95%</th>
+<th>그 밖의 비교</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>SPP</td>
+<td style="text-align: center;">1.04 / 2.82</td>
+<td style="text-align: center;">1.04 / 2.82</td>
+<td style="text-align: center;">0.1 이하</td>
+<td>모든 epoch에서 일치</td>
+</tr>
+<tr class="even">
+<td>DGNSS</td>
+<td style="text-align: center;">0.421 / 0.827</td>
+<td style="text-align: center;">0.411 / 0.824</td>
+<td style="text-align: center;">29 / 77</td>
+<td>설정 차이 있음</td>
+</tr>
+<tr class="odd">
+<td>RTK</td>
+<td style="text-align: center;">0.022 / 0.020</td>
+<td style="text-align: center;">0.022 / 0.018</td>
+<td style="text-align: center;">1.9 / 15</td>
+<td>고정률 46.7% / 35.6%, 둘 다 고정해면 차이 중앙값 1.6 mm</td>
+</tr>
+<tr class="even">
+<td>PPP</td>
+<td style="text-align: center;">0.006 / 0.016</td>
+<td style="text-align: center;">0.016 / 0.020</td>
+<td style="text-align: center;">9.8 / 18</td>
+<td>5 cm 수렴 1.32 / 1.72시간</td>
+</tr>
+</tbody>
+</table>
+<p>※ 고정률과 수렴 시간은 이 프로그램 / RTKLIB 순서. PPP는 처음 1시간을 뺀 값<br>
+※ DGNSS: 이 프로그램은 전리층 모델(Klobuchar)을 적용하고 RTKLIB는 적용하지 않으며, RTKLIB는 단독측위 해를 사전정보로 함께 사용<br>
+※ PPP: 이 프로그램만 위성 코드 편향 제품(OSB)을 적용. 위치 차이의 원인은 확인 중</p>
+</section>
+<section id="알려진-한계" class="level3">
+<h3 class="anchored" data-anchor-id="알려진-한계">알려진 한계</h3>
+<ul>
+<li>도심 RTK: 모호정수를 잘못 고정하는 경우가 있고, 이중 주파수 해가 RTKLIB보다 적음 (161 / 411 epoch)</li>
+<li>PPP: 모호정수를 실수(float)로만 추정</li>
+<li>SPP 높이: 약 −2 m대 편향이 남음 (RTKLIB도 같음, 원인 확인 중)</li>
+<li>실시간 처리 미지원 (저장된 관측 파일만 처리)</li>
+</ul>
+</section>
 </section>
 <section id="업데이트-기록" class="level2">
 <h2 class="anchored" data-anchor-id="업데이트-기록">업데이트 기록</h2>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 12%">
-<col style="width: 6%">
-<col style="width: 32%">
-<col style="width: 40%">
-<col style="width: 10%">
+<col style="width: 8%">
+<col style="width: 31%">
+<col style="width: 37%">
+<col style="width: 12%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -419,6 +873,20 @@ ul.task-list li input[type="checkbox"] {
 </thead>
 <tbody>
 <tr class="odd">
+<td>2026-12-28</td>
+<td>v1.0.0</td>
+<td><strong>첫 공개</strong><br>다중 GNSS 결과 화면 정리, 예제 설정 9개와 사용 안내, 다중 GNSS EKF 중단 오류 수정</td>
+<td>전체 시험 51개 통과<br>도심 차량 SPP(EKF): 수평 오차 중앙값 3.0 m</td>
+<td><a href="https://github.com/Shyun92-HUB/gnss-positioning/releases/tag/v1.0.0">Release</a><br><a href="https://github.com/Shyun92-HUB/gnss-positioning/pull/12">PR #12</a>, <a href="https://github.com/Shyun92-HUB/gnss-positioning/pull/13">#13</a>, <a href="https://github.com/Shyun92-HUB/gnss-positioning/pull/14">#14</a></td>
+</tr>
+<tr class="even">
+<td>2026-12-24 ~ 27</td>
+<td>-</td>
+<td><strong>GUI 구현</strong><br>SPP, DGNSS, RTK, PPP 설정·실행, 두 결과 비교, 분석 구간, SNR 마스크, 여러 날 PPP</td>
+<td>네 방식 모두 화면에서 설정·실행·비교 가능</td>
+<td><a href="https://github.com/Shyun92-HUB/gnss-positioning/pull/8">PR #8</a>, <a href="https://github.com/Shyun92-HUB/gnss-positioning/pull/9">#9</a>, <a href="https://github.com/Shyun92-HUB/gnss-positioning/pull/10">#10</a>, <a href="https://github.com/Shyun92-HUB/gnss-positioning/pull/11">#11</a></td>
+</tr>
+<tr class="odd">
 <td>2026-12-22</td>
 <td>-</td>
 <td><strong>다중 GNSS PPP 구현</strong><br>Galileo, BeiDou, QZSS 추가 (시스템별 IF 조합, 시스템 간 편향(ISB) 상태), CODE MGEX 제품 사용</td>
@@ -429,7 +897,7 @@ ul.task-list li input[type="checkbox"] {
 <td>2026-12-21</td>
 <td>-</td>
 <td><strong>다중 GNSS RTK 구현</strong><br>시스템별 이중차분 (Galileo, BeiDou, QZSS 추가), 부분 모호정수 결정(Partial AR)·fix-and-hold 옵션, BeiDou GEO·IGSO 모호정수 float 유지, 시스템별 수신기 안테나 보정</td>
-<td>CHWN→PUSN 정지, G → G+E: 고정해 수평 RMS E 3.3 → 3.0, N 2.3 → 1.7 mm, 이동 오고정 4 → 0<br>G+E는 고정 epoch 수가 G의 40~60%로 줄어듦<br>BeiDou B1I+B3I 정지: GEO·IGSO float 유지로 고정 epoch 6 → 1841</td>
+<td>CHWN→PUSN 정지, G → G+E: 고정해 수평 RMS E 3.3 → 3.0, N 2.3 → 1.7 mm, 이동 오고정 4 → 0<br>G+E는 고정 epoch 수가 G의 40~60%로 줄어듦 (Partial AR 미사용)<br>BeiDou B1I+B3I 정지: GEO·IGSO float 유지로 고정 epoch 6 → 1841</td>
 <td><a href="https://github.com/Shyun92-HUB/gnss-positioning/pull/6">PR #6</a></td>
 </tr>
 <tr class="odd">
@@ -1013,6 +1481,38 @@ ul.task-list li input[type="checkbox"] {
     </div>
   </div>
 </footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
 
 
 
