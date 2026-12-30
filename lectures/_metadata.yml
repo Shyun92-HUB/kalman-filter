@@ -8,3 +8,11 @@ date-modified: last-modified
 language:
   title-block-published: "공개일"
   title-block-modified: "최종 갱신일"
+
+# "수정 중" 표시: 모든 강의 노트 맨 위에 자동으로 넣음
+filters:
+  - _draft-notice.lua
+
+# 수정이 끝난 강의: 여기에 파일 이름(.qmd 제외)을 적으면 "수정 중" 표시가 사라짐
+review-done:
+  - 00-math-prep

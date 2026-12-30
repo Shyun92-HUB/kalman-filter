@@ -15,3 +15,5 @@ listing:
   filter-ui: false
 toc: false
 ---
+
+※ 10강(RTS 스무더) 노트는 작성 중

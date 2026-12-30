@@ -19,6 +19,8 @@ toc: false
 
 ## 학습 로드맵
 
+🚧 **강의 노트는 수정 중입니다.** 초안을 한 강씩 검토하며 고치고 있으며, 10강 노트는 작성 중입니다.
+
 | 강의 | 주제 | 핵심 내용 |
 |:---:|---|---|
 | 0강 | 수학 준비 | 기대값·분산, 공분산 행렬, 가우시안 분포 |
@@ -32,8 +34,29 @@ toc: false
 | 8강 | 관측성 | 관측성 행렬과 랭크, PPP 수렴 |
 | 9강 | 확장 칼만 필터 | 선형화, 자코비안, 의사거리 관측 모델 |
 | 10강 | RTS 스무더 | 고정 구간 스무딩 |
+| 11강 | 다중 센서 융합 | 여러 센서의 위치 정보를 합친 최종 위치 추정, 센서 간 상관과 이상치 |
 
 : {tbl-colwidths="[12,28,60]"}
+
+## GNSS Positioning Tool (GPT)
+
+칼만 필터를 적용해 직접 구현한 MATLAB 측위 프로그램입니다. RINEX 관측 파일을 읽어 위치를 추정하고 결과를 분석합니다.
+
+- **네 가지 측위 방식**: SPP (단독측위), DGNSS (코드 차분), RTK (반송파 상대측위), PPP (정밀 단독측위)
+- **다중 GNSS**: GPS, Galileo, BeiDou, QZSS (GLONASS는 SPP·DGNSS만)
+- **추정 방법 선택**: SPP·DGNSS는 최소제곱과 EKF 중 선택, RTK·PPP는 EKF
+- **정밀측위 처리**: 사이클 슬립 검출, LAMBDA 모호정수 고정과 부분 고정(Partial AR) (RTK), 정밀궤도·시계와 대류권 지연 추정 (PPP)
+- **품질 관리와 분석**: 위성 단위 이상치 검출·제거 (FDE), 잔차·NIS·오차타원 분석
+- **화면(GUI)**: 설정, 실행, 결과 그래프, 두 결과 비교를 한 화면에서 처리
+- **검증**: 상시관측소 고시좌표(PPP는 IGS 좌표), RTKLIB 2.4.3 결과와 비교
+- **실행 환경**: 추가 툴박스 없이 기본 MATLAB만으로 실행
+
+::: {style="margin-top: 2.5rem;"}
+![실행 화면: 오차 시계열, 사용 위성 수, DOP](implementations/img/v1-gui-main.png){.lightbox}
+:::
+
+- 최신 버전: [v1.0.0](https://github.com/Shyun92-HUB/gnss-positioning/releases/tag/v1.0.0) (2026-12-28), [전체 코드](https://github.com/Shyun92-HUB/gnss-positioning)
+- 측위 결과, 정확도, 앞으로의 계획: [Implementations](implementations/index.qmd)
 
 ## 프로젝트 계획
 

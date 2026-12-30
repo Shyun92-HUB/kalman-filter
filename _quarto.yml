@@ -36,7 +36,20 @@ website:
         href: https://github.com/Shyun92-HUB/kalman-filter
         aria-label: GitHub
   page-footer:
-    center: "© 2026 Shyun92-HUB · Built with Quarto"
+    left: |
+      **문의 및 의견**
+
+      알고리즘에 대한 문의나 의견은 언제든 환영합니다.
+
+      윤성현 (Yun Seonghyeon)
+
+      [tjdgus2859@naver.com](mailto:tjdgus2859@naver.com) · [GitHub](https://github.com/Shyun92-HUB)
+
+      © 2026 Shyun92-HUB · Built with Quarto
+
+# 일출·일몰에 맞춰 화이트/다크 모드 자동 전환 (모든 페이지)
+include-in-header:
+  - _auto-theme.html
 
 format:
   html:
