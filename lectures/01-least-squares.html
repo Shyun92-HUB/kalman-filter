@@ -203,6 +203,20 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   });
 })();
 </script>
+<!-- 이메일 주소를 스크립트로 조립해 표시 (_quarto.yml 의 include-in-header 로 모든 페이지에 적용)
+  - 주소를 HTML 원본에 그대로 두지 않아, 원본만 읽는 스팸 수집기에 잘 걸리지 않음
+  - class="contact-email" 이 붙은 자리에 메일 링크를 넣음. 스크립트가 꺼져 있으면 그 자리의 안내 문구가 그대로 보임 -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var addr = [["tjd", "gus", "2859"].join(""), ["naver", "com"].join(".")].join(String.fromCharCode(64));
+  document.querySelectorAll(".contact-email").forEach(function (el) {
+    var a = document.createElement("a");
+    a.href = "mail" + "to:" + addr;
+    a.textContent = addr;
+    el.replaceChildren(a);
+  });
+});
+</script>
 <script type="module" src="../site_libs/quarto-ojs/quarto-ojs-runtime.js"></script>
 <link href="../site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
 
@@ -1904,8 +1918,9 @@ window._ojs.runtime.interpretFromScriptTags();
     <div class="nav-footer-left">
 <p><strong>문의 및 의견</strong></p>
 <p>알고리즘에 대한 문의나 의견은 언제든 환영합니다.</p>
-<p>윤성현 (Yun Seonghyeon)</p>
-<p><a href="mailto:tjdgus2859@naver.com">tjdgus2859@naver.com</a> · <a href="https://github.com/Shyun92-HUB">GitHub</a></p>
+<p>질문과 의견은 <a href="https://github.com/Shyun92-HUB/gnss-positioning/issues">GitHub Issues</a>에 남겨 주세요.</p>
+<p>GitHub 계정이 없으면 이메일로 보내 주세요: <span class="contact-email">(JavaScript를 켜면 주소가 표시됩니다)</span></p>
+<p>윤성현 (Yun Seonghyeon) · <a href="https://github.com/Shyun92-HUB">GitHub</a></p>
 <p>© 2026 Shyun92-HUB · Built with Quarto</p>
 </div>   
     <div class="nav-footer-center">

@@ -234,3 +234,9 @@ body.quarto-dark .exercise-editor-body > .cm-editor span.tok-definitionOperator,
 body.quarto-dark .exercise-editor-body > .cm-editor span.tok-compareOperator {
   color: #e1e4e8;
 }
+
+/* 다크모드: 하단 글자를 밝게 */
+body.quarto-dark .nav-footer .nav-footer-left,
+body.quarto-dark .nav-footer .nav-footer-left a {
+  color: #c3c8ce;
+}
