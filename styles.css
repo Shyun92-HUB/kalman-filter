@@ -117,3 +117,114 @@ section.run-code section.level3 {
 main section.level2 {
   margin-top: 4.5rem;
 }
+
+/* 강의 노트 "수정 중" 표시 */
+.draft-notice {
+  background: #fff4d6;
+  border: 1px solid #f0b429;
+  border-left: 8px solid #f0b429;
+  border-radius: 6px;
+  color: #4a3200;
+  padding: 0.9rem 1.25rem;
+  margin: 0.5rem 0 2rem;
+}
+.draft-notice p {
+  margin: 0;
+}
+.draft-notice .draft-notice-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: 0.2rem;
+}
+body.quarto-dark .draft-notice {
+  background: rgba(240, 180, 41, 0.16);
+  color: #ffe3a3;
+}
+
+/* 큰 제목 아래 소제목을 뚜렷하게 구분: 작은 글씨 + 왼쪽 파란 막대 (절 제목에 {.sub-heads} 를 붙인 곳만) */
+section.sub-heads > section.level3 {
+  margin-top: 3rem;
+}
+section.sub-heads > section.level3:first-of-type {
+  margin-top: 2rem;
+}
+section.sub-heads > section.level3 > h3 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #2563c9;
+  border-left: 5px solid #2563c9;
+  padding-left: 0.7rem;
+  margin-bottom: 1rem;
+}
+body.quarto-dark section.sub-heads > section.level3 > h3 {
+  color: #8ab4f8;
+  border-left-color: #8ab4f8;
+}
+
+/* 업데이트 기록: 버전마다 한 줄, 누르면 펼쳐짐 */
+.update-log details {
+  border: 1px solid #d8dde3;
+  border-radius: 6px;
+  margin-bottom: 0.6rem;
+  padding: 0.6rem 1rem;
+}
+.update-log summary {
+  cursor: pointer;
+}
+.update-log details[open] > summary {
+  border-bottom: 1px solid #d8dde3;
+  margin-bottom: 1rem;
+  padding-bottom: 0.6rem;
+}
+.update-log .update-date {
+  color: #6c757d;
+  margin: 0 0.7rem 0 0.4rem;
+  white-space: nowrap;
+}
+.update-log td:first-child,
+.update-log td:last-child {
+  white-space: nowrap;
+}
+body.quarto-dark .update-log details,
+body.quarto-dark .update-log details[open] > summary {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+body.quarto-dark .update-log .update-date {
+  color: #adb5bd;
+}
+
+/* 하단 연락처 (모든 페이지): 왼쪽 정렬, 위쪽 메뉴의 사이트 제목과 시작 위치를 맞춤 */
+.nav-footer {
+  border-top: 1px solid #d8dde3;
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  padding-bottom: 1.5rem;
+}
+.nav-footer .nav-footer-left {
+  flex: 1 1 auto;
+  text-align: left;
+  padding-left: 13px;
+}
+.nav-footer .nav-footer-center,
+.nav-footer .nav-footer-right {
+  flex: 0 0 auto;
+  min-height: 0;
+}
+.nav-footer .nav-footer-left p {
+  margin-bottom: 0.3rem;
+}
+.nav-footer .nav-footer-left p:last-of-type {
+  font-size: 0.85em;
+  margin-top: 0.9rem;
+  opacity: 0.8;
+}
+
+/* 다크모드: 그래프의 검은 선과 접는 상자 제목이 배경에 묻히지 않게 밝게 표시 */
+body.quarto-dark svg [stroke="black"] {
+  stroke: #e6e6e6;
+}
+body.quarto-dark .note-box summary,
+body.quarto-dark .update-log summary {
+  color: #d5d9de;
+}

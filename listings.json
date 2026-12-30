@@ -15,7 +15,8 @@
       "/lectures/06-consistency.html",
       "/lectures/07-state-augmentation.html",
       "/lectures/08-observability.html",
-      "/lectures/09-ekf.html"
+      "/lectures/09-ekf.html",
+      "/lectures/11-sensor-fusion.html"
     ]
   }
 ]

@@ -5,59 +5,63 @@
     <lastmod>2026-12-08T07:28:13.858Z</lastmod>
   </url>
   <url>
-    <loc>https://shyun92-hub.github.io/kalman-filter/lectures/09-ekf.html</loc>
-    <lastmod>2026-12-24T04:13:49.181Z</lastmod>
-  </url>
-  <url>
-    <loc>https://shyun92-hub.github.io/kalman-filter/lectures/07-state-augmentation.html</loc>
-    <lastmod>2026-12-24T04:13:48.832Z</lastmod>
-  </url>
-  <url>
-    <loc>https://shyun92-hub.github.io/kalman-filter/lectures/05-kalman-gain.html</loc>
-    <lastmod>2026-12-24T04:13:48.815Z</lastmod>
-  </url>
-  <url>
-    <loc>https://shyun92-hub.github.io/kalman-filter/lectures/03-state-space.html</loc>
-    <lastmod>2026-12-24T04:13:48.482Z</lastmod>
-  </url>
-  <url>
-    <loc>https://shyun92-hub.github.io/kalman-filter/lectures/01-least-squares.html</loc>
-    <lastmod>2026-12-24T04:13:48.132Z</lastmod>
-  </url>
-  <url>
-    <loc>https://shyun92-hub.github.io/kalman-filter/index.html</loc>
-    <lastmod>2026-12-08T07:28:13.527Z</lastmod>
-  </url>
-  <url>
-    <loc>https://shyun92-hub.github.io/kalman-filter/about.html</loc>
-    <lastmod>2026-12-08T07:28:13.532Z</lastmod>
-  </url>
-  <url>
-    <loc>https://shyun92-hub.github.io/kalman-filter/implementations/index.html</loc>
-    <lastmod>2026-12-28T10:53:20.320Z</lastmod>
-  </url>
-  <url>
-    <loc>https://shyun92-hub.github.io/kalman-filter/lectures/00-math-prep.html</loc>
-    <lastmod>2026-12-23T07:20:35.942Z</lastmod>
-  </url>
-  <url>
-    <loc>https://shyun92-hub.github.io/kalman-filter/lectures/02-kf-1d.html</loc>
-    <lastmod>2026-12-24T04:13:48.482Z</lastmod>
-  </url>
-  <url>
-    <loc>https://shyun92-hub.github.io/kalman-filter/lectures/04-kf-5steps.html</loc>
-    <lastmod>2026-12-24T04:13:48.492Z</lastmod>
-  </url>
-  <url>
-    <loc>https://shyun92-hub.github.io/kalman-filter/lectures/06-consistency.html</loc>
-    <lastmod>2026-12-24T04:13:48.822Z</lastmod>
+    <loc>https://shyun92-hub.github.io/kalman-filter/lectures/11-sensor-fusion.html</loc>
+    <lastmod>2026-12-30T05:40:37.744Z</lastmod>
   </url>
   <url>
     <loc>https://shyun92-hub.github.io/kalman-filter/lectures/08-observability.html</loc>
     <lastmod>2026-12-24T04:13:49.172Z</lastmod>
   </url>
   <url>
+    <loc>https://shyun92-hub.github.io/kalman-filter/lectures/06-consistency.html</loc>
+    <lastmod>2026-12-24T04:13:48.822Z</lastmod>
+  </url>
+  <url>
+    <loc>https://shyun92-hub.github.io/kalman-filter/lectures/04-kf-5steps.html</loc>
+    <lastmod>2026-12-24T04:13:48.492Z</lastmod>
+  </url>
+  <url>
+    <loc>https://shyun92-hub.github.io/kalman-filter/lectures/02-kf-1d.html</loc>
+    <lastmod>2026-12-24T04:13:48.482Z</lastmod>
+  </url>
+  <url>
+    <loc>https://shyun92-hub.github.io/kalman-filter/lectures/00-math-prep.html</loc>
+    <lastmod>2026-12-23T07:20:35.942Z</lastmod>
+  </url>
+  <url>
+    <loc>https://shyun92-hub.github.io/kalman-filter/implementations/index.html</loc>
+    <lastmod>2026-12-30T06:57:51.987Z</lastmod>
+  </url>
+  <url>
+    <loc>https://shyun92-hub.github.io/kalman-filter/about.html</loc>
+    <lastmod>2026-12-08T07:28:13.532Z</lastmod>
+  </url>
+  <url>
+    <loc>https://shyun92-hub.github.io/kalman-filter/index.html</loc>
+    <lastmod>2026-12-30T06:11:09.175Z</lastmod>
+  </url>
+  <url>
+    <loc>https://shyun92-hub.github.io/kalman-filter/lectures/01-least-squares.html</loc>
+    <lastmod>2026-12-24T04:13:48.132Z</lastmod>
+  </url>
+  <url>
+    <loc>https://shyun92-hub.github.io/kalman-filter/lectures/03-state-space.html</loc>
+    <lastmod>2026-12-24T04:13:48.482Z</lastmod>
+  </url>
+  <url>
+    <loc>https://shyun92-hub.github.io/kalman-filter/lectures/05-kalman-gain.html</loc>
+    <lastmod>2026-12-24T04:13:48.815Z</lastmod>
+  </url>
+  <url>
+    <loc>https://shyun92-hub.github.io/kalman-filter/lectures/07-state-augmentation.html</loc>
+    <lastmod>2026-12-24T04:13:48.832Z</lastmod>
+  </url>
+  <url>
+    <loc>https://shyun92-hub.github.io/kalman-filter/lectures/09-ekf.html</loc>
+    <lastmod>2026-12-24T04:13:49.181Z</lastmod>
+  </url>
+  <url>
     <loc>https://shyun92-hub.github.io/kalman-filter/lectures/index.html</loc>
-    <lastmod>2026-12-23T07:26:17.415Z</lastmod>
+    <lastmod>2026-12-30T05:40:37.394Z</lastmod>
   </url>
 </urlset>
