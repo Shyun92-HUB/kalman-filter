@@ -19,7 +19,7 @@ fig-cap-location: top
 |---|---|---|---|---|
 | SPP | 최소제곱, EKF | GPS, GLONASS, Galileo, BeiDou, QZSS | 단일 | MATLAB |
 | DGNSS | 최소제곱, EKF | GPS, GLONASS, Galileo, BeiDou, QZSS | 단일, 이중 (IF) | MATLAB |
-| RTK | EKF + LAMBDA | GPS, Galileo, BeiDou, QZSS | 단일, 이중 | MATLAB |
+| RTK | EKF + LAMBDA (Partial AR 선택 가능) | GPS, Galileo, BeiDou, QZSS | 단일, 이중 | MATLAB |
 | PPP | EKF (float) | GPS, Galileo, BeiDou, QZSS | 이중 (IF) | MATLAB |
 
 공통 기능: 위성 단위 이상치 검출·제거 (FDE), 화면(GUI)에서 설정·실행·결과 비교
