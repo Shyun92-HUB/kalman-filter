@@ -20,5 +20,5 @@ GNSS 측위를 연구하고 있습니다. 칼만 필터를 실무에서 사용�
 
 ### 연락처
 
-- 이메일: <tjdgus2859@naver.com>
+- 이메일: <span class="contact-email">(JavaScript를 켜면 주소가 표시됩니다)</span>
 - GitHub: <https://github.com/Shyun92-HUB>

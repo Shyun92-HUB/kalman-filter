@@ -41,15 +41,18 @@ website:
 
       알고리즘에 대한 문의나 의견은 언제든 환영합니다.
 
-      윤성현 (Yun Seonghyeon)
+      질문과 의견은 [GitHub Issues](https://github.com/Shyun92-HUB/gnss-positioning/issues)에 남겨 주세요.
 
-      [tjdgus2859@naver.com](mailto:tjdgus2859@naver.com) · [GitHub](https://github.com/Shyun92-HUB)
+      GitHub 계정이 없으면 이메일로 보내 주세요: <span class="contact-email">(JavaScript를 켜면 주소가 표시됩니다)</span>
+
+      윤성현 (Yun Seonghyeon) · [GitHub](https://github.com/Shyun92-HUB)
 
       © 2026 Shyun92-HUB · Built with Quarto
 
 # 일출·일몰에 맞춰 화이트/다크 모드 자동 전환 (모든 페이지)
 include-in-header:
   - _auto-theme.html
+  - _contact-email.html
 
 format:
   html:
