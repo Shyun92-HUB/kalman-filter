@@ -445,7 +445,7 @@
     "href": "implementations/index.html#현재-구현-상태",
     "title": "Implementations",
     "section": "현재 구현 상태",
-    "text": "현재 구현 상태\n\n\n\n\n\n\n\n\n\n\n측위 방식\n추정 방법\n위성 시스템\n주파수\n언어\n\n\n\n\nSPP\n최소제곱, EKF\nGPS, GLONASS, Galileo, BeiDou, QZSS\n단일\nMATLAB\n\n\nDGNSS\n최소제곱, EKF\nGPS, GLONASS, Galileo, BeiDou, QZSS\n단일, 이중 (IF)\nMATLAB\n\n\nRTK\nEKF + LAMBDA\nGPS, Galileo, BeiDou, QZSS\n단일, 이중\nMATLAB\n\n\nPPP\nEKF (float)\nGPS, Galileo, BeiDou, QZSS\n이중 (IF)\nMATLAB\n\n\n\n공통 기능: 위성 단위 이상치 검출·제거 (FDE), 화면(GUI)에서 설정·실행·결과 비교"
+    "text": "현재 구현 상태\n\n\n\n\n\n\n\n\n\n\n측위 방식\n추정 방법\n위성 시스템\n주파수\n언어\n\n\n\n\nSPP\n최소제곱, EKF\nGPS, GLONASS, Galileo, BeiDou, QZSS\n단일\nMATLAB\n\n\nDGNSS\n최소제곱, EKF\nGPS, GLONASS, Galileo, BeiDou, QZSS\n단일, 이중 (IF)\nMATLAB\n\n\nRTK\nEKF + LAMBDA (Partial AR 선택 가능)\nGPS, Galileo, BeiDou, QZSS\n단일, 이중\nMATLAB\n\n\nPPP\nEKF (float)\nGPS, Galileo, BeiDou, QZSS\n이중 (IF)\nMATLAB\n\n\n\n공통 기능: 위성 단위 이상치 검출·제거 (FDE), 화면(GUI)에서 설정·실행·결과 비교"
   },
   {
     "objectID": "implementations/index.html#실행-화면",

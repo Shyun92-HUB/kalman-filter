@@ -228,3 +228,9 @@ body.quarto-dark .note-box summary,
 body.quarto-dark .update-log summary {
   color: #d5d9de;
 }
+
+/* 다크모드: Python 코드 칸의 = 기호가 배경에 묻히지 않게 다른 연산자와 같은 색으로 표시 */
+body.quarto-dark .exercise-editor-body > .cm-editor span.tok-definitionOperator,
+body.quarto-dark .exercise-editor-body > .cm-editor span.tok-compareOperator {
+  color: #e1e4e8;
+}
